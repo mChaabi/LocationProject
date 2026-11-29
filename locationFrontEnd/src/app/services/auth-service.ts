@@ -34,4 +34,8 @@ export class AuthService {
     this.currentUser.set(null);
     localStorage.removeItem('user');
   }
+  updateUser(u: User) {
+  this.currentUser.set(u);
+  try { localStorage.setItem('user', JSON.stringify(u)); } catch { /* ignore */ }
+}
 }

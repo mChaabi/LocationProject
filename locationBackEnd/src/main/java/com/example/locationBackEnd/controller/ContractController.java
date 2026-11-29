@@ -24,11 +24,8 @@ public class ContractController {
 
     @PostMapping(value = "/reservation/{id}/sign", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ContractView sign(@PathVariable Long id, @RequestParam MultipartFile signature, @RequestParam String userId,
-                             @RequestParam String address, @RequestParam String licenseNumber,
-                             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate birthDate,
                              @RequestParam boolean accepted, HttpServletRequest req) throws IOException {
-        return service.sign(id, userId, signature, address, licenseNumber, birthDate, accepted,
-                req.getRemoteAddr(), req.getHeader("User-Agent"));
+        return service.sign(id, userId, signature, accepted, req.getRemoteAddr(), req.getHeader("User-Agent"));
     }
 
     @GetMapping("/reservation/{id}/pdf")

@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.*;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -39,6 +41,10 @@ public class User {
     @NotBlank(message = "Le rôle est obligatoire")
     @Pattern(regexp = "admin|client", message = "Le rôle doit être admin ou client")
     private String role;
+
+    private String adresse;
+    private String numeroPermis;
+    private LocalDate dateNaissance;
 
     private LocalDateTime dateInscription;
 

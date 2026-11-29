@@ -26,6 +26,9 @@ public class CarController {
         return ResponseEntity.ok(carService.findAll());
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<CarDTO> getCar(@PathVariable String id) { return ResponseEntity.ok(carService.findById(id)); }
+
     // 2. Créer une seule voiture
     @PostMapping("/add")
     public ResponseEntity<CarDTO> createCar(@Valid @RequestBody CarDTO carDTO) {

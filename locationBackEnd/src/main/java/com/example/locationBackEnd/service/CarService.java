@@ -30,6 +30,11 @@ public class CarService {
                 .collect(Collectors.toList());
     }
 
+    public CarDTO findById(String id) {
+        return carRepository.findById(id).map(carMapper::toDTO)
+                .orElseThrow(() -> new EntityNotFoundException("Voiture introuvable"));
+    }
+
     public List<CarDTO> findAvailable(LocalDate debut, LocalDate fin) {
         return carRepository.findByDisponibleTrue().stream()
                 .filter(c -> !reservationRepository.existsOverlap(c.getId(), debut, fin))

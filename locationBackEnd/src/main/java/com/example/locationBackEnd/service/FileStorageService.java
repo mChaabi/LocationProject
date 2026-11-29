@@ -2,6 +2,7 @@ package com.example.locationBackEnd.service;
 
 import com.example.locationBackEnd.entity.MediaFile;
 import com.example.locationBackEnd.repository.MediaFileRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class FileStorageService {
 
@@ -31,7 +33,10 @@ public class FileStorageService {
         this.root = Path.of(dir).toAbsolutePath().normalize();
         this.repo = repo;
         Files.createDirectories(root);
+        log.info("Dossier des fichiers envoyés : {}", root);
     }
+
+    public boolean exists(MediaFile f) { return Files.exists(root.resolve(f.getStoredName())); }
 
     /** Upload coming from a user (validated) */
     public MediaFile store(MultipartFile file, MediaFile.Owner owner, String ownerId, MediaFile.Kind kind) throws IOException {

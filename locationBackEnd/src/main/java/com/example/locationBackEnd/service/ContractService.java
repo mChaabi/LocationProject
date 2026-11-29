@@ -30,6 +30,7 @@ public class ContractService {
     private final AgencyService agency;
     private final ContractPdfService pdf;
     private final FileStorageService storage;
+    private final NotificationService notifications;
 
     @Value("${app.public-base-url:http://localhost:8080}")
     private String baseUrl;
@@ -50,7 +51,8 @@ public class ContractService {
                 new ContractView.Vehicle(car.getMarque() + " " + car.getModele(), car.getCouleur(), car.getAnnee(), car.getTypeBoite()),
                 new ContractView.Rental(r.getDateDebut(), r.getDateFin(), days, Objects.requireNonNullElse(r.getExtras(), "")),
                 new ContractView.Pricing(round(r.getPrixTotal() + discount), discount, r.getPrixTotal(), r.getPromoCode()),
-                c == null ? new ContractView.Driver(null, null, null) : new ContractView.Driver(c.getDriverAddress(), c.getLicenseNumber(), c.getBirthDate()),
+                c != null ? new ContractView.Driver(c.getDriverAddress(), c.getLicenseNumber(), c.getBirthDate())
+                        : new ContractView.Driver(u.getAdresse(), u.getNumeroPermis(), u.getDateNaissance()),
                 clauses(a), a.getDeposit(), c != null, c == null ? null : c.getSignedAt());
     }
 
@@ -67,27 +69,29 @@ public class ContractService {
     }
 
     @Transactional
-    public ContractView sign(Long resId, String userId, MultipartFile signature, String address, String licenseNumber,
-                             LocalDate birthDate, boolean accepted, String ip, String agent) throws IOException {
+    public ContractView sign(Long resId, String userId, MultipartFile signature, boolean accepted, String ip, String agent) throws IOException {
         Reservation r = reservations.findById(resId).orElseThrow(() -> new EntityNotFoundException("Réservation introuvable"));
         if (!r.getUserId().equals(userId)) throw new IllegalArgumentException("Cette réservation ne vous appartient pas");
         if ("annulee".equals(r.getStatut())) throw new IllegalArgumentException("Réservation annulée");
         if (contracts.findByReservationId(resId).isPresent()) throw new IllegalArgumentException("Contrat déjà signé");
         if (!accepted) throw new IllegalArgumentException("Vous devez accepter les conditions du contrat");
-        if (birthDate.isAfter(LocalDate.now().minusYears(18))) throw new IllegalArgumentException("Le conducteur doit être majeur");
+
+        User u = users.findById(Long.valueOf(userId)).orElseThrow(() -> new EntityNotFoundException("Client introuvable"));
+        if (blank(u.getAdresse()) || blank(u.getNumeroPermis()) || u.getDateNaissance() == null)
+            throw new IllegalArgumentException("Complétez votre dossier conducteur (étape 1) avant de signer");
+        if (u.getDateNaissance().isAfter(LocalDate.now().minusYears(18))) throw new IllegalArgumentException("Le conducteur doit être majeur");
 
         byte[] png = signature.getBytes();
         if (png.length < 200 || png.length > 400_000 || !isPng(png)) throw new IllegalArgumentException("Signature invalide");
-
         MediaFile sig = storage.storeBytes(png, "image/png", MediaFile.Owner.RESERVATION, String.valueOf(resId),
                 MediaFile.Kind.CLIENT_SIGNATURE, "signature.png");
 
         Contract c = new Contract();
         c.setReservationId(resId);
         c.setNumber(number(r));
-        c.setDriverAddress(address.trim());
-        c.setLicenseNumber(licenseNumber.trim());
-        c.setBirthDate(birthDate);
+        c.setDriverAddress(u.getAdresse());          // snapshot of the profile at signing time
+        c.setLicenseNumber(u.getNumeroPermis());
+        c.setBirthDate(u.getDateNaissance());
         c.setSignedAt(LocalDateTime.now());
         c.setSignerIp(ip);
         c.setSignerAgent(agent == null ? null : agent.substring(0, Math.min(300, agent.length())));
@@ -102,8 +106,12 @@ public class ContractService {
         c.setPdfMediaId(file.getId());
         c.setPdfSha256(sha256(pdfBytes));
         contracts.save(c);
+
+        notifications.newReservation(signed, pdfBytes, resId);   // e-mail to the agency
         return signed;
     }
+
+    private static boolean blank(String s) { return s == null || s.isBlank(); }
 
     /** Signed: the stored file, untouched. Not signed: a preview generated on the fly. */
     public byte[] pdfFor(Long reservationId) throws IOException {

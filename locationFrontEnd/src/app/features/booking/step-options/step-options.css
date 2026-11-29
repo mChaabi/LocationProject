@@ -82,3 +82,13 @@
   .cta { position:sticky; bottom:calc(12px + env(safe-area-inset-bottom)); }
   .car-bar { flex-wrap:wrap; } .thumb { width:96px; height:70px; }
 }
+
+.opt-sk { height:190px; border-radius:20px; background:linear-gradient(90deg,#eceef6 25%,#f6f7fb 50%,#eceef6 75%); background-size:200% 100%; animation:sh 1.4s infinite; }
+@keyframes sh { to { background-position:-200% 0; } }
+.empty { padding:30px; text-align:center; color:var(--muted); border:2px dashed var(--line); border-radius:16px; }
+.guarantee { display:flex; gap:16px; align-items:flex-start; padding:20px; border-radius:18px; background:linear-gradient(135deg,#eef2ff,#f5f3ff); border:1px solid #c7d2fe; }
+.guarantee p { margin:4px 0 0; color:#475569; font-size:.88rem; } .gico { width:48px; height:48px; flex:none; display:grid; place-items:center; font-size:1.5rem; border-radius:14px; background:#fff; box-shadow:var(--shadow); }
+.deposit { margin-top:12px; padding:12px 14px; border-radius:12px; background:#eef2ff; color:#3730a3; font-size:.85rem; } .deposit small { display:block; opacity:.75; }
+.hintbox { margin-top:12px; padding:12px 14px; border-radius:12px; background:#fef3c7; color:#92400e; font-size:.85rem; animation:fadeUp .4s var(--ease) backwards; }
+.hintbox .bar { height:6px; margin-top:8px; border-radius:99px; background:rgba(146,64,14,.15); overflow:hidden; }
+.hintbox .bar i { display:block; height:100%; border-radius:99px; background:#f59e0b; transition:width .6s var(--ease); }

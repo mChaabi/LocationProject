@@ -37,3 +37,7 @@ h4 span { width:26px; height:26px; display:grid; place-items:center; border-radi
 .acts { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
 .acts .soft { display:inline-block; padding:13px 20px; border-radius:12px; }
 @media (max-width:640px) { .grid, .two { grid-template-columns:1fr; } .paper { padding:18px; } }
+.driver { padding:16px 18px; border-radius:16px; background:var(--bg); } .driver h4 { margin-top:0; }
+.driver h4 em { margin-left:auto; font:600 .75rem 'Inter'; font-style:normal; color:#047857; }
+.driver dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:0; }
+.driver dt { color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; } .driver dd { margin:0; font-weight:600; }

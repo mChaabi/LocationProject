@@ -1,5 +1,6 @@
 package com.example.locationBackEnd.controller;
 
+import com.example.locationBackEnd.dto.ProfileRequest;
 import com.example.locationBackEnd.dto.UserRequestDTO;
 import com.example.locationBackEnd.dto.UserResponseDTO;
 import com.example.locationBackEnd.service.UserService;
@@ -38,5 +39,10 @@ public class UserController {
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         userService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/profile")
+    public UserResponseDTO updateProfile(@PathVariable Long id, @Valid @RequestBody ProfileRequest r) {
+        return userService.updateProfile(id, r);
     }
 }

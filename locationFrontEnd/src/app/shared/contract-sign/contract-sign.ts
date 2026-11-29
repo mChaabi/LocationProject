@@ -73,15 +73,14 @@ export class ContractSignComponent implements OnInit {
   }
 
   async sign() {
-    const blob = await this.pad()?.toBlob();
-    if (!blob) { this.error.set('Veuillez signer dans le cadre.'); return; }
-    this.sending.set(true); this.error.set('');
-    this.contracts.sign(this.reservationId(), this.userId(), blob, this.form.getRawValue()).subscribe({
-      next: v => { this.view.set(v); this.sending.set(false); this.loadShare(); this.signed.emit(); },
-      error: e => { this.sending.set(false); this.error.set(typeof e.error === 'string' ? e.error : 'Signature impossible, réessayez.'); }
-    });
-  }
-
+  const blob = await this.pad()?.toBlob();
+  if (!blob) { this.error.set('Veuillez signer dans le cadre.'); return; }
+  this.sending.set(true); this.error.set('');
+  this.contracts.sign(this.reservationId(), this.userId(), blob).subscribe({
+    next: v => { this.view.set(v); this.sending.set(false); this.loadShare(); this.signed.emit(); },
+    error: e => { this.sending.set(false); this.error.set(typeof e.error === 'string' ? e.error : 'Signature impossible, réessayez.'); }
+  });
+}
   download(v: ContractView) { this.contracts.pdf(this.reservationId()).subscribe(b => saveBlob(b, `contrat-${v.number}.pdf`)); }
 
   private loadShare() {

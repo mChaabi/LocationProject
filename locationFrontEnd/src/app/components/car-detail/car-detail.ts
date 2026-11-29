@@ -1,8 +1,10 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Car } from '../../models/car';
 import { CarService } from '../../services/car-service';
 import { MediaService } from '../../services/media-service';
 import { OptionService } from '../../services/option';
+
 
 @Component({
   selector: 'app-car-detail', standalone: true, imports: [RouterLink],
@@ -14,17 +16,30 @@ export class CarDetailComponent implements OnInit {
   private media = inject(MediaService);
   private route = inject(ActivatedRoute);
   private id = this.route.snapshot.paramMap.get('id')!;
+  private q = this.route.snapshot.queryParamMap;
 
-  dates = { debut: this.route.snapshot.queryParamMap.get('debut'), fin: this.route.snapshot.queryParamMap.get('fin') };
+  /** Starts the reservation journey; dates chosen on the home page are carried over */
+  query = { carId: this.id, debut: this.q.get('debut'), fin: this.q.get('fin') };
   options = this.optService.options;
+  car = signal<Car | null>(null);
+  state = signal<'loading' | 'ready' | 'notfound' | 'error'>('loading');
   photos = signal<string[]>([]);
   active = signal(0);
-  car = computed(() => this.carService.cars().find(c => c.id === Number(this.id)));
 
   ngOnInit() {
-    if (!this.carService.cars().length) this.carService.getAllCars();
+    this.load();
     this.optService.load();
-    this.media.list('CAR', this.id).subscribe(l =>
-      this.photos.set(l.filter(m => m.kind === 'PHOTO').map(m => this.media.url(m.id))));
+    this.media.list('CAR', this.id).subscribe({
+      next: l => this.photos.set(l.filter(m => m.kind === 'PHOTO').map(m => this.media.url(m.id))),
+      error: () => this.photos.set([])
+    });
+  }
+
+  load() {
+    this.state.set('loading');
+    this.carService.getOne(this.id).subscribe({
+      next: c => { this.car.set(c); this.state.set('ready'); },
+      error: e => this.state.set(e.status === 404 ? 'notfound' : 'error')
+    });
   }
 }

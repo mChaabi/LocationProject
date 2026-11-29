@@ -10,11 +10,18 @@ import { Promo, Rule } from '../../models/pricing';
 import { AdminClientsComponent } from './admin-clients/admin-clients';
 import { CarMediaComponent } from './car-media/car-media';
 import { ReservationFileComponent } from './reservation-file/reservation-file';
+import { AdminAgencyComponent } from './admin-agency';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [ReactiveFormsModule, AdminClientsComponent, CarMediaComponent, ReservationFileComponent],
+  imports: [
+    ReactiveFormsModule,
+    AdminClientsComponent,
+    CarMediaComponent,
+    ReservationFileComponent,
+    AdminAgencyComponent
+  ],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -37,7 +44,7 @@ export class AdminComponent implements OnInit {
   maxRate = computed(() => this.pricing.rules()?.maxRate ?? 30);
   promoError = signal('');
 
-  tab = signal<'dashboard' | 'cars' | 'reservations' | 'clients' | 'options' | 'promos'>(
+  tab = signal<'dashboard' | 'agency' | 'cars' | 'reservations' | 'clients' | 'options' | 'promos'>(
     'dashboard',
   );
   file = signal<any>(null);

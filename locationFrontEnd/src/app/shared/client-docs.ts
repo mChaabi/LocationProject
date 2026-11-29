@@ -1,13 +1,15 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, NO_ERRORS_SCHEMA, output, signal } from '@angular/core';
 import { MediaService } from '../services/media-service';
 import { MediaItem, MediaKind, Review } from '../models/media';
 import { UploaderComponent } from './uploader';
 import { SecureImgComponent } from './secure-img';
 import { DocViewerComponent } from './doc-viewer';
+import { ViewerService } from './viewer-service';
 
 @Component({
   selector: 'app-client-docs', standalone: true,
   imports: [UploaderComponent, SecureImgComponent, DocViewerComponent],
+  schemas: [NO_ERRORS_SCHEMA],
   template: `
     <div class="slots">
       @for (s of slots; track s.kind; let i = $index) {
@@ -17,9 +19,9 @@ import { DocViewerComponent } from './doc-viewer';
           <div class="files">
             @for (m of by()[s.kind]; track m.id) {
               <article class="file">
-                <button class="thumb" (click)="viewing.set(m)" [attr.aria-label]="'Ouvrir ' + m.name">
-                  @if (m.contentType === 'application/pdf') { <span>📄</span> } @else { <app-secure-img [id]="m.id" [alt]="m.name" /> }
-                </button>
+                <button class="no" (click)="open(m)" [disabled]="m.review === 'REJECTED'" title="Refuser avec un motif">✕</button>
+                 @if (m.review === 'REJECTED') { <small class="why">Refusé : {{ m.note || 'document illisible' }}. Merci d’en envoyer un autre.</small> }
+              
                 <div class="grow"><span class="name">{{ m.name }}</span><span [class]="'st ' + m.review">{{ label[m.review] }}</span></div>
                 @if (mode() === 'admin') {
                   <button class="ok" (click)="setReview(m, 'VERIFIED')" [disabled]="m.review === 'VERIFIED'" title="Valider">✓</button>
@@ -39,7 +41,7 @@ import { DocViewerComponent } from './doc-viewer';
         </section>
       }
     </div>
-    @if (viewing(); as v) { <app-doc-viewer [item]="v" (closed)="viewing.set(null)" /> }`,
+    @if (viewing(); as v) { <app-doc-viewer [media]="v" (closed)="viewing.set(null)" /> }`,
   styles: [`
     .slots { display:grid; gap:18px; }
     .slot { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; animation:fadeUp .6s var(--ease) backwards; animation-delay:calc(var(--i) * 100ms); }
@@ -54,10 +56,12 @@ import { DocViewerComponent } from './doc-viewer';
     .ok, .no, .del { width:36px; height:36px; border:0; border-radius:10px; cursor:pointer; font-weight:700; transition:transform .25s var(--ease); }
     .ok { background:#d1fae5; color:#047857; } .no { background:#fee2e2; color:#b91c1c; } .del { background:var(--bg); }
     .ok:hover:not(:disabled), .no:hover:not(:disabled), .del:hover { transform:scale(1.12); } button:disabled { opacity:.35; cursor:default; }
+    .why { color:#b91c1c; font-size:.78rem; }
   `]
 })
 export class ClientDocsComponent {
   private media = inject(MediaService);
+  readonly viewer = inject(ViewerService);
 
   userId = input.required<string>();
   mode = input<'admin' | 'client'>('client');
@@ -85,4 +89,7 @@ export class ClientDocsComponent {
   remove(m: MediaItem) {
     if (confirm('Supprimer ce document ?')) this.media.remove(m.id).subscribe(() => this.set(this.items().filter(x => x.id !== m.id)));
   }
+  open(m: MediaItem) {
+  this.viewer.open(m, { admin: this.mode() === 'admin', onChange: u => this.set(this.items().map(x => x.id === u.id ? u : x)) });
+}
 }

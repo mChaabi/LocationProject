@@ -25,5 +25,6 @@ remove(id: string) { return this.http.delete(`${this.apiUrl}/delete/${id}`).pipe
 getAvailable(debut: string, fin: string) {
   return this.http.get<Car[]>(`${this.apiUrl}/available`, { params: { debut, fin } });
 }
+getOne(id: string) { return this.http.get<Car>(`${this.apiUrl}/${id}`); }
 
 }

@@ -6,4 +6,7 @@ export interface User {
   telephone: string;
   role: 'admin' | 'client';
   dateInscription: Date;
+  adresse?: string;
+  numeroPermis?: string;
+  dateNaissance?: string;
 }

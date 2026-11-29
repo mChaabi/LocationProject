@@ -1,48 +1,68 @@
-@if (car(); as c) {
-<section class="detail">
-  <a routerLink="/cars" class="back">← Retour aux voitures</a>
+@switch (state()) {
+  @case ('loading') {
+    <section class="detail">
+      <div class="layout">
+        <div class="left"><div class="sk photo"></div><div class="sk line"></div><div class="sk line big"></div></div>
+        <div class="sk book-sk"></div>
+      </div>
+    </section>
+  }
+  @case ('ready') {
+    @if (car(); as c) {
+      <section class="detail">
+        <a routerLink="/cars" class="back">← Retour aux voitures</a>
+        <div class="layout">
+          <div class="left">
+            @let main = photos()[active()] ?? c.imageUrL;
+            <div class="photo">
+              @if (main) { @for (s of [main]; track s) { <img [src]="s" [alt]="c.modele"> } } @else { {{ c.marque[0] }} }
+            </div>
+            @if (photos().length > 1) {
+              <div class="thumbs">
+                @for (s of photos(); track s; let i = $index) {
+                  <button [class.on]="i === active()" (click)="active.set(i)"><img [src]="s" alt=""></button>
+                }
+              </div>
+            }
+            <span class="brand">{{ c.marque }}</span>
+            <h1>{{ c.modele }}</h1>
+            <div class="specs">
+              <div><span>⚙️</span><b>{{ c.typeBoite }}</b><i>Boîte</i></div>
+              <div><span>🎨</span><b>{{ c.couleur }}</b><i>Couleur</i></div>
+              <div><span>📅</span><b>{{ c.annee }}</b><i>Année</i></div>
+              <div><span>🛡️</span><b>Incluse</b><i>Assurance</i></div>
+            </div>
+            <h3>Options disponibles</h3>
+            <div class="chips">
+              @for (o of options(); track o.id) { <span>{{ o.icon }} {{ o.name }} · +{{ o.price }}€/j</span> }
+            </div>
+          </div>
 
-  <div class="layout">
-    <div class="left">
-      @let main = photos()[active()] ?? c.imageUrL;
-      <div class="photo">@if (main) { @for (s of [main]; track s) { <img [src]="s" [alt]="c.modele"> } }</div>
-      @if (photos().length > 1) {
-        <div class="thumbs">
-          @for (s of photos(); track s; let i = $index) {
-            <button [class.on]="i === active()" (click)="active.set(i)"><img [src]="s" alt=""></button>
-          }
+          <aside class="book">
+            <div class="price">{{ c.prixJournalier }}€ <i>/jour</i></div>
+            <ul class="why">
+              <li>🛡️ Assurance incluse</li>
+              <li>🏅 −5 % à −15 % pour les clients fidèles</li>
+              <li>📆 −5 % dès 7 jours · −10 % dès 14 jours</li>
+            </ul>
+            @if (c.disponible) {
+              <a class="btn" routerLink="/reservation" [queryParams]="query">Réserver cette voiture</a>
+            } @else { <button class="btn" disabled>Indisponible</button> }
+            <p class="steps-hint">Compte, voiture, options, contrat : quelques minutes.</p>
+          </aside>
         </div>
-      }
-      <small>{{ c.marque }}</small>
-      <h1>{{ c.modele }}</h1>
-
-      <div class="specs">
-        <div><span>⚙️</span><b>{{ c.typeBoite }}</b><i>Boîte</i></div>
-        <div><span>🎨</span><b>{{ c.couleur }}</b><i>Couleur</i></div>
-        <div><span>📅</span><b>{{ c.annee }}</b><i>Année</i></div>
-        <div><span>🛡️</span><b>Incluse</b><i>Assurance</i></div>
+      </section>
+    }
+  }
+  @default {
+    <section class="state">
+      <div class="ico">{{ state() === 'notfound' ? '🔍' : '⚠️' }}</div>
+      <h2>{{ state() === 'notfound' ? 'Voiture introuvable' : 'Impossible de charger la voiture' }}</h2>
+      <p>{{ state() === 'notfound' ? 'Cette voiture n’existe plus.' : 'Vérifiez votre connexion et que le serveur est démarré.' }}</p>
+      <div class="acts">
+        @if (state() === 'error') { <button class="btn" (click)="load()">Réessayer</button> }
+        <a routerLink="/cars" class="soft">Voir toutes les voitures</a>
       </div>
-
-      <h3>Options disponibles</h3>
-      <div class="chips">
-        @for (o of options(); track o.id) { <span>{{ o.icon }} {{ o.name }} · +{{ o.price }}€/j</span> }
-      </div>
-    </div>
-
-    <aside class="book">
-      <div class="price">{{ c.prixJournalier }}€ <i>/jour</i></div>
-      <ul class="why">
-        <li>🛡️ Assurance incluse</li>
-        <li>🏅 −5 % à −15 % pour les clients fidèles</li>
-        <li>📆 −5 % dès 7 jours · −10 % dès 14 jours</li>
-      </ul>
-      @if (c.disponible) {
-        <a class="btn" [routerLink]="['/reservation', c.id]" [queryParams]="dates">Réserver cette voiture</a>
-      } @else {
-        <button class="btn" disabled>Indisponible</button>
-      }
-      <p class="steps-hint">Compte, options, documents, contrat : quelques minutes.</p>
-    </aside>
-  </div>
-</section>
-} @else { <p class="loading">Chargement…</p> }
+    </section>
+  }
+}

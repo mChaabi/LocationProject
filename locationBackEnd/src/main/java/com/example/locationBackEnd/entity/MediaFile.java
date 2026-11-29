@@ -26,6 +26,7 @@ public class MediaFile {
     private String originalName;
     private String contentType;
     private long size;
+    @Column(length = 300) private String reviewNote;
     private String storedName;       // random name on disk, never the user's file name
     private LocalDateTime createdAt;
 

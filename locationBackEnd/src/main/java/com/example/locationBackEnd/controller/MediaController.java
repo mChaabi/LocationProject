@@ -44,6 +44,7 @@ public class MediaController {
     @GetMapping("/{id}/content")
     public ResponseEntity<Resource> content(@PathVariable String id) throws IOException {
         MediaFile f = find(id);
+        if (!storage.exists(f)) throw new EntityNotFoundException("Fichier introuvable sur le serveur");
         boolean sensitive = f.getOwnerType() != MediaFile.Owner.CAR && f.getOwnerType() != MediaFile.Owner.AGENCY;
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(f.getContentType()))
@@ -53,9 +54,12 @@ public class MediaController {
     }
 
     @PutMapping("/{id}/review")
-    public MediaDto review(@PathVariable String id, @RequestParam MediaFile.Review value) {
+    public MediaDto review(@PathVariable String id, @RequestParam MediaFile.Review value,
+                           @RequestParam(required = false) String note) {
         MediaFile f = find(id);
         f.setReview(value);
+        String n = note == null ? "" : note.trim();
+        f.setReviewNote(value == MediaFile.Review.REJECTED && !n.isEmpty() ? n.substring(0, Math.min(300, n.length())) : null);
         return MediaDto.of(repo.save(f));
     }
 
