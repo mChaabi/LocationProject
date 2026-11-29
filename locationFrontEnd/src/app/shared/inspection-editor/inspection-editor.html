@@ -1,0 +1,157 @@
+@if (loadError()) {
+  <div class="state">⚠️ {{ loadError() }} <button class="soft" (click)="load()">Réessayer</button></div>
+} @else if (!overview()) {
+  <div class="skel"></div><div class="skel"></div>
+} @else {
+  <div class="head">
+    <div class="seg" [attr.data-t]="type()">
+      <i></i>
+      <button type="button" [class.on]="type() === 'DEPARTURE'" (click)="setType('DEPARTURE')">🚗 Départ</button>
+      <button type="button" [class.on]="type() === 'RETURN'" [disabled]="!canReturn()" (click)="setType('RETURN')">🏁 Retour @if (!canReturn()) { 🔒 }</button>
+    </div>
+    @if (current(); as c) {
+      <span [class]="'st ' + (c.status === 'FINALIZED' ? 'VERIFIED' : 'PENDING')">{{ c.status === 'FINALIZED' ? 'Finalisé' : 'Brouillon' }}</span>
+      @if (c.acknowledgedAt) { <span class="st VERIFIED">✓ Confirmé par le client</span> }
+    }
+  </div>
+
+  @for (k of [type()]; track k) {
+    <div class="body">
+      <!-- Progress -->
+      <section class="prog">
+        <svg viewBox="0 0 80 80" class="ring">
+          <circle cx="40" cy="40" r="34" class="bg"/>
+          <circle cx="40" cy="40" r="34" class="fg" [attr.stroke-dashoffset]="213.6 * (1 - pct() / 100)"/>
+          <text x="40" y="46" text-anchor="middle">{{ pct() }}%</text>
+        </svg>
+        <div class="grow">
+          <b>{{ locked() ? 'État des lieux verrouillé' : ready() ? 'Tout est prêt à finaliser' : 'À compléter' }}</b>
+          <div class="chips">
+            @for (c of checklist(); track c.label; let i = $index) { <span [class.ok]="c.ok" [style.--i]="i">{{ c.ok ? '✓' : '○' }} {{ c.label }}</span> }
+          </div>
+        </div>
+      </section>
+
+      <!-- Photos -->
+      <section class="block">
+        <h3>📸 Photos <small>{{ photoCount() }}/6</small></h3>
+        <div class="slots">
+          @for (s of SLOTS; track s.key; let i = $index) {
+            @let ref = slotRefs()[s.key];
+            @let p = progress()[s.key];
+            <div class="slot" [class.done]="ref && !p" [class.next]="!ref && nextSlot() === s.key && !locked()" [class.up]="p" [style.--i]="i">
+              <input #f type="file" hidden accept="image/*" capture="environment" (change)="pick(s.key, f, 'PHOTO')">
+              @if (ref) {
+                <button type="button" class="thumb" (click)="preview(ref, s.label)" [attr.aria-label]="'Voir ' + s.label"><app-secure-img [id]="ref.id" [alt]="s.label" /></button>
+                <span class="tick">✓</span>
+              } @else { <span class="ico">{{ s.icon }}</span> }
+              <b>{{ s.label }}</b>
+              <small>{{ s.hint }}</small>
+              @if (p) { <div class="scan"></div><div class="pct">{{ p }}%</div> }
+              @if (!locked()) { <button type="button" class="cam" (click)="f.click()">{{ ref ? '↻ Reprendre' : '📷 Photographier' }}</button> }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Video -->
+      <section class="block">
+        <h3>🎬 Vidéo du véhicule <small>{{ needVideo() ? 'obligatoire au départ' : 'optionnelle' }}</small></h3>
+        <input #vf type="file" hidden accept="video/*" capture="environment" (change)="pick('video', vf, 'VIDEO')">
+        @if (progress()['video']; as p) {
+          <div class="vcard up"><div class="scan"></div><b>Envoi de la vidéo… {{ p }}%</b>
+            <div class="bar"><i [style.width.%]="p"></i></div><small>Ne fermez pas cette page pendant l’envoi.</small></div>
+        } @else if (slotRefs()['video']; as v) {
+          <div class="video">
+            <video controls playsinline preload="metadata" [src]="media.url(v.id)"></video>
+            @if (!locked()) { <div class="vact"><button class="soft" (click)="vf.click()">↻ Refaire la vidéo</button><button class="soft red" (click)="removeRef(v)">🗑️</button></div> }
+          </div>
+        } @else {
+          <button type="button" class="vcard" [disabled]="locked()" (click)="vf.click()">
+            <span class="rec"></span>
+            <b>Filmer le tour de la voiture</b>
+            <small>30 à 60 s : carrosserie, jantes, intérieur, compteur. Filmez en 720p pour un fichier léger.</small>
+          </button>
+        }
+      </section>
+
+      <!-- Km and fuel -->
+      <section class="block">
+        <h3>⛽ Kilométrage et carburant</h3>
+        <div class="measures">
+          <label class="km">Kilométrage
+            <div class="kmbox"><input type="number" min="0" inputmode="numeric" placeholder="ex. 45230" [disabled]="locked()" [value]="km() ?? ''" (input)="setKm($any($event.target).value)"><span>km</span></div>
+          </label>
+          <div class="fuel">
+            <app-fuel-gauge [value]="fuel() ?? 0" />
+            <input type="range" min="0" max="100" step="12.5" [disabled]="locked()" [value]="fuel() ?? 50" (input)="fuel.set(+$any($event.target).value)">
+            <small>{{ fuel() === null ? 'Réglez le niveau de carburant' : 'Niveau : ' + fuel() + ' %' }}</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Damages -->
+      <section class="block">
+        <h3>⚠️ Dommages existants <small>{{ damages().length }}</small></h3>
+        <div class="dmg">
+          <app-car-diagram [zones]="damageZones()" [selected]="zone()" [readonly]="locked()" (picked)="zone.set($event)" />
+          @if (!locked()) {
+            <div class="dform">
+              <small>Touchez une zone du schéma ou choisissez-la :</small>
+              <div class="pills">@for (z of ZONES; track z.key) { <button type="button" [class.on]="zone() === z.key" (click)="zone.set(z.key)">{{ z.label }}</button> }</div>
+              <div class="pills sev">@for (s of SEVERITIES; track s.key) { <button type="button" [class.on]="severity() === s.key" [attr.data-s]="s.key" (click)="severity.set(s.key)">{{ s.label }}</button> }</div>
+              <input placeholder="Décrivez (ex. rayure de 5 cm, éclat de peinture)" [value]="desc()" (input)="desc.set($any($event.target).value)" (keydown.enter)="addDamage(); $event.preventDefault()">
+              <button type="button" class="btn" [disabled]="!zone() || !desc().trim()" (click)="addDamage()">+ Ajouter le dommage</button>
+            </div>
+          }
+        </div>
+        <ul class="dlist">
+          @for (d of damages(); track $index; let i = $index) {
+            <li [class]="'sevrow ' + d.severity"><b>{{ zoneLabel(d.zone) }}</b><span>{{ d.description }}</span><i>{{ sevLabel(d.severity) }}</i>
+              @if (!locked()) { <button type="button" (click)="removeDamage(i)" aria-label="Supprimer">✕</button> }</li>
+          } @empty { <li class="none">✅ Aucun dommage signalé</li> }
+        </ul>
+      </section>
+
+      <!-- Notes and extra photos -->
+      <section class="block">
+        <h3>📝 Remarques</h3>
+        <textarea rows="3" [disabled]="locked()" placeholder="Observations utiles (propreté, accessoires remis, clés…)" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+      </section>
+      <section class="block">
+        <h3>🖼️ Photos supplémentaires <small>{{ extras().length }}</small></h3>
+        @if (!locked()) {
+          <app-uploader ownerType="RESERVATION" [ownerId]="'' + reservationId()" kind="PHOTO" [tag]="type() + ':extra'" icon="➕"
+            label="Ajouter des photos de détails (rayures, accessoires…)" (uploaded)="addRef($event)" />
+        }
+        <div class="extras">
+          @for (x of extras(); track x.id) {
+            <div class="ex"><button type="button" class="thumb" (click)="preview(x, 'Photo supplémentaire')"><app-secure-img [id]="x.id" /></button>
+              @if (!locked()) { <button type="button" class="x" (click)="removeRef(x)">✕</button> }</div>
+          }
+        </div>
+      </section>
+
+      @if (error()) { <p class="err">{{ error() }}</p> }
+
+      <footer class="actions">
+        @if (!locked()) {
+          <button class="soft" [disabled]="busy()" (click)="save()">{{ savedFlash() ? '✓ Enregistré' : '💾 Enregistrer le brouillon' }}</button>
+          @if (!confirming()) {
+            <button class="btn" [disabled]="!ready() || busy()" (click)="confirming.set(true)">Finaliser l’état des lieux</button>
+            @if (!ready()) { <small>Il manque : {{ missing().join(', ') }}</small> }
+          } @else {
+            <div class="confirm">
+              <b>Finaliser ?</b>
+              <p>Il sera verrouillé : photos, vidéo, kilométrage et dommages ne pourront plus être modifiés. C’est votre preuve en cas de litige.</p>
+              <button class="btn" [disabled]="busy()" (click)="save(true)">{{ busy() ? 'Finalisation…' : 'Oui, finaliser' }}</button>
+              <button class="soft" (click)="confirming.set(false)">Revenir</button>
+            </div>
+          }
+        } @else if (current(); as c) {
+          <div class="lockedmsg">🔒 Finalisé le {{ c.finalizedAt | date:'dd/MM/yyyy HH:mm' }}. Ce document ne peut plus être modifié.</div>
+        }
+      </footer>
+    </div>
+  }
+}

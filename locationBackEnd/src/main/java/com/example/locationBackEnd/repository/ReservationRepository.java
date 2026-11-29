@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> { // Change Long par String ici
@@ -20,4 +21,5 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     boolean existsOverlap(String carId, LocalDate debut, LocalDate fin);
 
     long countByUserIdAndStatut(String userId, String statut);
+    Optional<Reservation> findByInspectionToken(String token);
 }

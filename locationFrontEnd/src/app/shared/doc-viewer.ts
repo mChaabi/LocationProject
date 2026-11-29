@@ -13,7 +13,7 @@ import { ViewerService } from './viewer-service';
         <div class="box" (click)="$event.stopPropagation()">
           <header>
             <b class="name">{{ m.name }}</b>
-            <span [class]="'st ' + m.review">{{ labels[m.review] }}</span>
+            @if (m.ownerType !== 'RESERVATION') { <span [class]="'st ' + m.review">{{ labels[m.review] }}</span> }
             <div class="tools">
               @if (!isPdf()) {
                 <button (click)="zoom(-0.25)" title="Zoom -">−</button>

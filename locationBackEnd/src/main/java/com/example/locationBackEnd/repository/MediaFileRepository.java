@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface MediaFileRepository extends JpaRepository<MediaFile, String> {
     List<MediaFile> findByOwnerTypeAndOwnerIdOrderByCreatedAtDesc(MediaFile.Owner ownerType, String ownerId);
+    List<MediaFile> findByOwnerTypeAndOwnerIdAndTag(MediaFile.Owner ownerType, String ownerId, String tag);
 }

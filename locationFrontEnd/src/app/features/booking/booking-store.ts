@@ -7,7 +7,7 @@ import { MediaService } from '../../services/media-service';
 import { ReservationService } from '../../services/reservation-service';
 import { MediaItem } from '../../models/media';
 
-export type StepKey = 'account' | 'car' | 'options' | 'contract' | 'confirm';
+export type StepKey = 'account' | 'car' | 'options' | 'contract' | 'confirm'|'documents';
 export interface StepDef { key: StepKey; label: string; hint: string; icon: string; }
 
 export const STEPS: StepDef[] = [
@@ -62,7 +62,8 @@ export class BookingStore {
     car: !!this.carId() && !!this.debut() && !!this.fin() && this.fin() > this.debut(),
     options: !!this.reservation(),
     contract: this.signed(),
-    confirm: false
+    confirm: false,
+    documents: this.docsComplete()
   }));
 
   constructor() {

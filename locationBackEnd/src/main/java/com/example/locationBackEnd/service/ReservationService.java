@@ -5,6 +5,7 @@ import com.example.locationBackEnd.dto.ReservationRequest;
 import com.example.locationBackEnd.dto.ReservationResponse;
 import com.example.locationBackEnd.entity.Car;
 import com.example.locationBackEnd.entity.ExtraOption;
+import com.example.locationBackEnd.entity.Inspection;
 import com.example.locationBackEnd.mapper.ReservationMapper;
 import com.example.locationBackEnd.entity.Reservation; // Changé de .model à .entity
 import com.example.locationBackEnd.repository.CarRepository;
@@ -30,6 +31,7 @@ public class ReservationService {
     private final CarRepository carRepository;
     private final ExtraOptionRepository extraRepository;
     private final PricingService pricingService;
+    private final InspectionService inspections;
 
     @Transactional
     public ReservationResponse create(ReservationRequest req) {
@@ -102,6 +104,7 @@ public class ReservationService {
                 r.getPrixTotal(),
                 r.getRemise() == null ? 0.0 : r.getRemise(),
                 r.getStatut(),
+                inspections.existsByReservationIdAndStatus(r.getId(), Inspection.Status.FINALIZED) ? r.getInspectionToken() : null,
                 r.getExtras(),
                 r.getPromoCode()
         );

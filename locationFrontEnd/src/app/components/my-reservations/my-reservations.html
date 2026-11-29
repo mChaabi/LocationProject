@@ -89,6 +89,11 @@
             <button class="ghost" (click)="contract(r)">📄 Contrat (PDF)</button>
           </div>
         }
+        @if (r.inspectionToken) {
+          <a class="ghost" [routerLink]="['/etat-du-vehicule', r.inspectionToken]"
+            >📹 État du véhicule</a
+          >
+        }
 
         @if (canCancel(r)) {
           <div class="actions">

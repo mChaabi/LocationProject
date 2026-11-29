@@ -16,12 +16,13 @@ export class MediaService {
   list(ownerType: string, ownerId: string) {
     return this.http.get<MediaItem[]>(this.api, { params: { ownerType, ownerId } });
   }
-  upload(file: File, ownerType: string, ownerId: string, kind: string) {
+  upload(file: File, ownerType: string, ownerId: string, kind: string, tag?: string) {
     const body = new FormData();
     body.append('file', file);
     body.append('ownerType', ownerType);
     body.append('ownerId', ownerId);
     body.append('kind', kind);
+    if (tag) body.append('tag', tag);
     return this.http.post<MediaItem>(this.api, body, { reportProgress: true, observe: 'events' });
   }
   review(id: string, value: Review, note?: string) {

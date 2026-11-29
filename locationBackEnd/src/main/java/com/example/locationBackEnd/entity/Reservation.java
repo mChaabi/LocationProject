@@ -46,4 +46,5 @@ public class Reservation {
     private String extras;
 
     private String promoCode;
+    @Column(unique = true) private String inspectionToken;
 }

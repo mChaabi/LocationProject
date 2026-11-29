@@ -1,0 +1,122 @@
+@switch (state()) {
+  @case ('loading') { <div class="load"><i class="spin"></i><p>Chargement de l’état du véhicule…</p></div> }
+  @case ('ready') {
+    @if (data(); as d) {
+      <section class="hero">
+        <div class="blob"></div>
+        <div class="wrap">
+          <span class="pill">🛡️ {{ d.agencyName }}</span>
+          <h1>État du véhicule <em>{{ d.carName }}</em></h1>
+          <p>Bonjour {{ d.clientFirstName }}, voici l’état enregistré {{ tab() === 'DEPARTURE' ? 'avant votre location' : 'à la restitution' }} : photos, vidéo et mesures.</p>
+          <div class="meta"><span>📅 {{ d.dateDebut }} → {{ d.dateFin }}</span><span>🛡️ Dépôt de garantie {{ d.deposit }}€</span></div>
+        </div>
+      </section>
+
+      <div class="wrap content">
+        @if (d.departure && d.returned) {
+          <div class="seg" [attr.data-t]="tab()">
+            <i></i>
+            <button type="button" [class.on]="tab() === 'DEPARTURE'" (click)="setTab('DEPARTURE')">🚗 Départ</button>
+            <button type="button" [class.on]="tab() === 'RETURN'" (click)="setTab('RETURN')">🏁 Retour</button>
+          </div>
+        }
+
+        @for (c of [current()]; track c?.id) {
+          @if (c) {
+            @if (video(); as v) {
+              <section class="video-card" appReveal>
+                <video #vid [src]="url(v.id)" [attr.poster]="poster()" playsinline preload="metadata" [controls]="playing()"></video>
+                @if (!playing()) {
+                  <button class="play" (click)="play(vid)" aria-label="Lire la vidéo"><span class="ring"></span><span class="tri">▶</span></button>
+                  <div class="vlabel">🎬 Visite vidéo du véhicule</div>
+                }
+              </section>
+            }
+
+            <div class="stats">
+              <div class="stat" appReveal><span class="ico">📏</span><small>Kilométrage</small><b [appCounter]="c.odometer ?? 0" suffix=" km"></b></div>
+              <div class="stat" appReveal [style.--i]="1"><small>Carburant</small><app-fuel-gauge [value]="c.fuelPercent ?? 0" /></div>
+              <div class="stat" appReveal [style.--i]="2"><span class="ico">{{ c.damages.length ? '⚠️' : '✅' }}</span><small>Dommages signalés</small><b [appCounter]="c.damages.length"></b></div>
+            </div>
+
+            @if (tab() === 'RETURN' && compare(); as cmp) {
+              <section class="compare" appReveal>
+                <h3>🔎 Comparaison avec le départ</h3>
+                <div class="cmp">
+                  <div><small>Kilomètres parcourus</small><b>{{ cmp.driven }} km</b></div>
+                  <div><small>Carburant</small><b [class.neg]="cmp.fuel < 0">{{ cmp.fuel > 0 ? '+' : '' }}{{ cmp.fuel }} %</b></div>
+                  <div [class.bad]="cmp.fresh.length"><small>Nouveaux dommages</small><b>{{ cmp.fresh.length ? cmp.fresh.length : 'Aucun ✓' }}</b></div>
+                </div>
+                @for (x of cmp.fresh; track $index) { <p class="fresh">⚠️ {{ zoneLabel(x.zone) }} : {{ x.description }}</p> }
+              </section>
+            }
+
+            @if (gallery().length) {
+              <section class="block"><h3>📸 Photos</h3>
+                <div class="gal">
+                  @for (g of gallery(); track g.id; let i = $index) {
+                    <button type="button" class="ph" appReveal [style.--i]="i" (click)="open(i)">
+                      <img [src]="url(g.id)" [alt]="g.label" loading="lazy"><span>{{ g.label }}</span>
+                    </button>
+                  }
+                </div>
+              </section>
+            }
+
+            <section class="block">
+              <h3>⚠️ Dommages existants</h3>
+              <div class="dmg" appReveal>
+                <app-car-diagram [zones]="zones()" [readonly]="true" />
+                <ul>
+                  @for (x of c.damages; track $index) {
+                    <li [class]="'sevrow ' + x.severity"><b>{{ zoneLabel(x.zone) }}</b><span>{{ x.description }}</span><i>{{ sevLabel(x.severity) }}</i></li>
+                  } @empty { <li class="none">✅ Aucun dommage signalé.</li> }
+                </ul>
+              </div>
+            </section>
+
+            @if (c.notes) { <section class="block"><h3>📝 Remarques</h3><p class="notes">{{ c.notes }}</p></section> }
+          }
+        }
+
+        <section class="guarantee" appReveal>
+          <div class="gico">🛡️</div>
+          <div><b>Votre garantie : {{ d.deposit }}€</b>
+            <p>Au retour, le véhicule est contrôlé et comparé à cet état. Le dépôt est restitué s’il n’y a pas de nouveau dommage.</p></div>
+        </section>
+
+        @if (tab() === 'DEPARTURE' && d.departure) {
+          <div class="ack" [class.done]="d.departure.acknowledgedAt">
+            @if (d.departure.acknowledgedAt) {
+              <div class="check">✓</div>
+              <div><b>Vous avez confirmé cet état</b><small>le {{ d.departure.acknowledgedAt | date:'dd/MM/yyyy à HH:mm' }}</small></div>
+            } @else {
+              <div><b>Cet état vous convient ?</b><small>Votre confirmation sert de preuve pour la garantie.</small>
+                @if (err()) { <small class="e">{{ err() }}</small> }</div>
+              <button class="btn" [disabled]="acking()" (click)="acknowledge()">{{ acking() ? 'Envoi…' : 'J’ai pris connaissance' }}</button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (light() !== null) {
+        <div class="lb" (click)="close()" (pointerdown)="down($event)" (pointerup)="up($event)">
+          <button class="nav l" (click)="step(-1); $event.stopPropagation()" aria-label="Précédente">‹</button>
+          @for (g of [gallery()[light()!]]; track g.id) { <img [src]="url(g.id)" [alt]="g.label" (click)="$event.stopPropagation()"> }
+          <button class="nav r" (click)="step(1); $event.stopPropagation()" aria-label="Suivante">›</button>
+          <div class="cap">{{ gallery()[light()!].label }} · {{ light()! + 1 }}/{{ gallery().length }}</div>
+          <button class="x" (click)="close()" aria-label="Fermer">✕</button>
+        </div>
+      }
+    }
+  }
+  @default {
+    <section class="stateerr">
+      <div class="big">{{ state() === 'notfound' ? '🔍' : '⚠️' }}</div>
+      <h2>{{ state() === 'notfound' ? 'Lien introuvable' : 'Chargement impossible' }}</h2>
+      <p>{{ state() === 'notfound' ? 'Ce lien n’est plus valide ou l’état des lieux n’est pas encore disponible.' : 'Vérifiez votre connexion et réessayez.' }}</p>
+      @if (state() === 'error') { <button class="btn" (click)="load()">Réessayer</button> }
+      <a routerLink="/home" class="soft">Retour à l’accueil</a>
+    </section>
+  }
+}

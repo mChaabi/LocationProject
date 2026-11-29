@@ -32,6 +32,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/booking/booking-shell/booking-shell').then((m) => m.BookingShellComponent),
   },
+  {
+    path: 'etat-du-vehicule/:token',
+    loadComponent: () =>
+      import('./features/vehicle-state/vehicle-state/vehicle-state').then(
+        (m) => m.VehicleStateComponent,
+      ),
+  },
   { path: 'cars', component: CarListComponent },
   { path: 'cars/:id', component: CarDetailComponent },
   { path: 'mes-documents', component: MyDocumentsComponent, canActivate: [authGuard] },

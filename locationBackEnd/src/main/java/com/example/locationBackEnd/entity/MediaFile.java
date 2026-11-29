@@ -29,6 +29,7 @@ public class MediaFile {
     @Column(length = 300) private String reviewNote;
     private String storedName;       // random name on disk, never the user's file name
     private LocalDateTime createdAt;
+    @Column(length = 40) private String tag;
 
     @PrePersist void onCreate() { createdAt = LocalDateTime.now(); }
 }

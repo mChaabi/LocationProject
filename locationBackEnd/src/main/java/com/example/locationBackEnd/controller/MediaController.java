@@ -3,6 +3,7 @@ package com.example.locationBackEnd.controller;
 import com.example.locationBackEnd.entity.MediaFile;
 import com.example.locationBackEnd.repository.MediaFileRepository;
 import com.example.locationBackEnd.service.FileStorageService;
+import com.example.locationBackEnd.service.InspectionService;
 import jakarta.annotation.Resource;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @RestController
 @RequestMapping("/media") @RequiredArgsConstructor
@@ -21,19 +23,37 @@ import java.util.List;
 public class MediaController {
     private final FileStorageService storage;
     private final MediaFileRepository repo;
+    private final InspectionService inspections;
+
+    private static final Pattern INSPECTION_TAG =
+            Pattern.compile("^(DEPARTURE|RETURN):(front|rear|left|right|interior|dashboard|video|extra)$");
 
     public record MediaDto(String id, String ownerType, String ownerId, String kind, String review,
-                           String name, String contentType, long size, LocalDateTime createdAt) {
+                           String name, String contentType, long size, String tag,LocalDateTime createdAt) {
         static MediaDto of(MediaFile f) {
             return new MediaDto(f.getId(), f.getOwnerType().name(), f.getOwnerId(), f.getKind().name(),
-                    f.getReview().name(), f.getOriginalName(), f.getContentType(), f.getSize(), f.getCreatedAt());
+                    f.getReview().name(), f.getOriginalName(), f.getContentType(), f.getSize(),f.getTag(), f.getCreatedAt());
         }
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<MediaDto> upload(@RequestParam MultipartFile file, @RequestParam MediaFile.Owner ownerType,
-                                           @RequestParam String ownerId, @RequestParam MediaFile.Kind kind) throws IOException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(MediaDto.of(storage.store(file, ownerType, ownerId, kind)));
+                                           @RequestParam String ownerId, @RequestParam MediaFile.Kind kind,
+                                           @RequestParam(required = false) String tag) throws IOException {
+        String t = tag == null || tag.isBlank() ? null : tag;
+        if (t != null) {
+            if (ownerType != MediaFile.Owner.RESERVATION || !INSPECTION_TAG.matcher(t).matches())
+                throw new IllegalArgumentException("Étiquette invalide");
+            if (t.endsWith(":video") != (kind == MediaFile.Kind.VIDEO))
+                throw new IllegalArgumentException("Ce fichier ne correspond pas à l’emplacement choisi");
+            inspections.requireEditable(Long.valueOf(ownerId), t.substring(0, t.indexOf(':')));
+        }
+        MediaFile saved = storage.store(file, ownerType, ownerId, kind, t);
+        if (t != null && !t.endsWith(":extra")) {            // one file per slot: the new one replaces the old one
+            for (MediaFile old : repo.findByOwnerTypeAndOwnerIdAndTag(ownerType, ownerId, t))
+                if (!old.getId().equals(saved.getId())) storage.delete(old);
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(MediaDto.of(saved));
     }
 
     @GetMapping
@@ -65,7 +85,9 @@ public class MediaController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) throws IOException {
-        storage.delete(find(id));
+        MediaFile f = find(id);
+        if (f.getTag() != null) inspections.requireEditable(Long.valueOf(f.getOwnerId()), f.getTag().substring(0, f.getTag().indexOf(':')));
+        storage.delete(f);
         return ResponseEntity.noContent().build();
     }
 

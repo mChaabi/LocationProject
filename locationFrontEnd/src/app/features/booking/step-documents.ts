@@ -15,8 +15,8 @@ import { BookingStore } from './booking-store';
     <app-client-docs [userId]="uid" mode="client" (itemsChange)="store.docs.set($event)" />
 
     <div class="cta">
-      <button class="btn" [disabled]="!store.done().documents" (click)="completed.emit()">Continuer</button>
-      @if (!store.done().documents) { <small>Ajoutez votre permis et votre pièce d’identité pour continuer.</small> }
+      <button class="btn" [disabled]="!store.done()['documents']" (click)="completed.emit()">Continuer</button>
+      @if (!store.done()['documents']) { <small>Ajoutez votre permis et votre pièce d’identité pour continuer.</small> }
     </div>`,
   styles: [`.cta { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:24px; } small { color:var(--muted); }`]
 })

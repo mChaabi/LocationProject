@@ -32,7 +32,7 @@ export class BookingShellComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private cars = inject(CarService);
-  private auth = inject(AuthService);
+  readonly auth = inject(AuthService);
 
   private asked = toSignal(
     this.route.queryParamMap.pipe(map((q) => q.get('etape') as StepKey | null)),
