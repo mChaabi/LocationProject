@@ -13,8 +13,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class MediaFile {
-    public enum Owner { CAR, USER, RESERVATION }
-    public enum Kind { PHOTO, VIDEO, LICENSE, ID_CARD }
+    public enum Owner { CAR, USER, RESERVATION, AGENCY }
+    public enum Kind { PHOTO, VIDEO, LICENSE, ID_CARD, LOGO, STAMP, SIGNATURE, CLIENT_SIGNATURE, CONTRACT_PDF }
     public enum Review { PENDING, VERIFIED, REJECTED }
 
     @Id

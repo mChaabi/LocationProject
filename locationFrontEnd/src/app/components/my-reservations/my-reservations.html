@@ -12,14 +12,18 @@
         <div class="track"><i [style.width.%]="l.progress"></i></div>
         <small>
           @if (l.nextTier) {
-            Encore {{ l.toNext }} location(s) confirmée(s) pour atteindre {{ l.nextTier }}
-            (−{{ l.nextRate }}%)
+            Encore {{ l.toNext }} location(s) confirmée(s) pour atteindre {{ l.nextTier }} (−{{
+              l.nextRate
+            }}%)
           } @else {
             Niveau maximum atteint 🎉
           }
         </small>
       </div>
-      <div class="num"><b>{{ l.rentals }}</b><small>locations</small></div>
+      <div class="num">
+        <b>{{ l.rentals }}</b
+        ><small>locations</small>
+      </div>
     </div>
   }
 
@@ -31,10 +35,14 @@
     }
   </div>
 
-  @if (error()) { <p class="err">{{ error() }}</p> }
+  @if (error()) {
+    <p class="err">{{ error() }}</p>
+  }
 
   @if (list() === null) {
-    @for (n of [1, 2]; track n) { <div class="skeleton"></div> }
+    @for (n of [1, 2]; track n) {
+      <div class="skeleton"></div>
+    }
   } @else {
     @for (r of visible(); track r.id; let i = $index) {
       <article class="res" [style.--i]="i" [class.cancelled]="r.statut === 'annulee'">
@@ -42,18 +50,24 @@
           <div class="thumb">
             <span>🚗</span>
             @if (r.carImage) {
-              <img [src]="r.carImage" alt="" (error)="$any($event.target).remove()">
+              <img [src]="r.carImage" alt="" (error)="$any($event.target).remove()" />
             }
           </div>
           <div class="grow">
             <h3>{{ r.carName }}</h3>
             <p>📅 {{ r.dateDebut }} → {{ r.dateFin }}</p>
-            @if (r.extras) { <small>➕ {{ r.extras }}</small> }
-            @if (r.promoCode) { <small class="promo-tag">🏷️ {{ r.promoCode }}</small> }
+            @if (r.extras) {
+              <small>➕ {{ r.extras }}</small>
+            }
+            @if (r.promoCode) {
+              <small class="promo-tag">🏷️ {{ r.promoCode }}</small>
+            }
           </div>
           <div class="amount">
             <b>{{ r.prixTotal }}€</b>
-            @if (r.remise > 0) { <small class="save">−{{ r.remise }}€ économisés</small> }
+            @if (r.remise > 0) {
+              <small class="save">−{{ r.remise }}€ économisés</small>
+            }
           </div>
         </div>
 
@@ -63,10 +77,17 @@
           <ol class="timeline" [style.--p]="progress(r)">
             @for (s of steps; track s; let k = $index) {
               <li [class.done]="step(r) > k">
-                <span class="dot">{{ step(r) > k ? '✓' : k + 1 }}</span>{{ s }}
+                <span class="dot">{{ step(r) > k ? '✓' : k + 1 }}</span
+                >{{ s }}
               </li>
             }
           </ol>
+        }
+
+        @if (r.statut !== 'annulee') {
+          <div class="actions">
+            <button class="ghost" (click)="contract(r)">📄 Contrat (PDF)</button>
+          </div>
         }
 
         @if (canCancel(r)) {

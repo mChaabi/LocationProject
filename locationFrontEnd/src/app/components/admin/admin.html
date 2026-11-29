@@ -11,6 +11,7 @@
     <button [class.on]="$any(tab()) === 'promos'" (click)="tab.set($any('promos'))">
       🏷️ Promotions
     </button>
+    <button [class.on]="tab() === 'agency'" (click)="tab.set('agency')">🏢 Agence</button>
     <button [class.on]="tab() === 'clients'" (click)="tab.set('clients')">👥 Clients</button>
     <button [class.on]="tab() === 'options'" (click)="tab.set('options')">➕ Options</button>
   </aside>
@@ -92,6 +93,9 @@
             </div>
           }
         </div>
+      }
+      @case ('agency') {
+        <app-admin-agency />
       }
       @case ('clients') {
         <app-admin-clients />

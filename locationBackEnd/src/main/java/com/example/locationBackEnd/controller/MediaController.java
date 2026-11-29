@@ -44,7 +44,7 @@ public class MediaController {
     @GetMapping("/{id}/content")
     public ResponseEntity<Resource> content(@PathVariable String id) throws IOException {
         MediaFile f = find(id);
-        boolean sensitive = f.getOwnerType() == MediaFile.Owner.USER;
+        boolean sensitive = f.getOwnerType() != MediaFile.Owner.CAR && f.getOwnerType() != MediaFile.Owner.AGENCY;
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(f.getContentType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(f.getStoredName()).build().toString())

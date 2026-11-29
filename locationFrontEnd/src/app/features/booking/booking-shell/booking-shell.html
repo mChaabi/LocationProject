@@ -35,6 +35,7 @@
           @case ('options')   { <app-step-options (completed)="advance()" /> }
           @case ('documents') { <app-step-documents (completed)="advance()" /> }
           @case ('confirm')   { <app-step-confirm /> }
+          @case ('contract') { <app-step-contract (completed)="advance()" /> }
         }
       </div>
     }

@@ -48,7 +48,7 @@ public class DataSeeder implements CommandLineRunner {
             option("♾️", "Kilométrage illimité", "Roulez sans compter, sans frais supplémentaires.", 12);
             option("❄️", "Chaînes neige", "Équipement hiver pour les routes de montagne.", 4);
         }
-        
+
         if (rules.count() == 0) {
             rules.saveAll(List.of(
                     rule(DiscountRule.Kind.LOYALTY, "Bronze", 1, 5), rule(DiscountRule.Kind.LOYALTY, "Silver", 3, 10),

@@ -1,0 +1,73 @@
+@if (failed()) {
+  <p class="err">{{ failed() }}</p>
+} @else if (view(); as v) {
+  <article class="paper">
+    <header class="ph">
+      <img class="logo" [src]="logo" alt="" (error)="$any($event.target).remove()">
+      <div class="grow"><h2>{{ v.agency.name }}</h2><small>{{ v.agency.address }}</small></div>
+      <span class="badge" [class.ok]="v.signed">{{ v.signed ? 'Signé' : 'À signer' }}</span>
+    </header>
+
+    <h3 class="title">Contrat de location <em>N° {{ v.number }}</em></h3>
+
+    <div class="grid">
+      <div class="cell"><small>Locataire</small><b>{{ v.client.name }}</b><span>{{ v.client.phone }}</span></div>
+      <div class="cell"><small>Véhicule</small><b>{{ v.vehicle.name }}</b><span>{{ v.vehicle.color }} · {{ v.vehicle.year }}</span></div>
+      <div class="cell"><small>Période</small><b>{{ v.rental.start }} → {{ v.rental.end }}</b>
+        <span>{{ v.rental.days }} jour(s)@if (v.rental.extras) { · {{ v.rental.extras }} }</span></div>
+      <div class="cell"><small>Montant</small><b>{{ v.pricing.total }}€</b>
+        <span>@if (v.pricing.discount > 0) { dont {{ v.pricing.discount }}€ de remise · } Dépôt : {{ v.deposit }}€</span></div>
+    </div>
+
+    <h4>Conditions générales</h4>
+    <div class="terms" #box (scroll)="measure()">
+      <ol>@for (c of v.clauses; track $index) { <li>{{ c }}</li> }</ol>
+    </div>
+
+    @if (!v.signed) {
+      <div class="read">
+        <div class="bar"><i [style.width.%]="pct()"></i></div>
+        <small>{{ readDone() ? '✓ Conditions lues' : 'Faites défiler les conditions jusqu’à la fin' }}</small>
+      </div>
+
+      @if (!readDone()) {
+        <div class="lock">🔒 Lisez les conditions pour débloquer la signature</div>
+      } @else {
+        <form class="sign" [formGroup]="form" (ngSubmit)="sign()">
+          <h4><span>1</span> Vos informations de conducteur</h4>
+          <input formControlName="address" placeholder="Adresse complète" autocomplete="street-address">
+          <div class="two">
+            <input formControlName="licenseNumber" placeholder="N° de permis de conduire">
+            <label class="dob">Date de naissance<input type="date" formControlName="birthDate" [max]="maxBirth"></label>
+          </div>
+
+          <h4><span>2</span> Votre signature</h4>
+          <app-signature-pad (changed)="hasSig.set($event)" />
+
+          <label class="accept">
+            <input type="checkbox" [checked]="accepted()" (change)="accepted.set($any($event.target).checked)">
+            J’ai lu et j’accepte les conditions de ce contrat. Ma signature électronique vaut acceptation.
+          </label>
+
+          @if (error()) { <p class="err">{{ error() }}</p> }
+          <button class="btn" [disabled]="form.invalid || !hasSig() || !accepted() || sending()">
+            {{ sending() ? 'Signature en cours…' : '✍️ Signer le contrat' }}
+          </button>
+        </form>
+      }
+    } @else {
+      <div class="done">
+        <div class="check"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg></div>
+        <h3>Contrat signé</h3>
+        <p>Le {{ v.signedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        <div class="acts">
+          <button class="btn" (click)="download(v)">📄 Télécharger le PDF</button>
+          @if (shareable()) {
+            @if (waHref(); as wa) { <a class="soft" [href]="wa" target="_blank" rel="noopener">💬 WhatsApp</a> }
+            @if (mailHref(); as ml) { <a class="soft" [href]="ml">✉️ E-mail</a> }
+          }
+        </div>
+      </div>
+    }
+  </article>
+}
