@@ -32,6 +32,7 @@ public class InspectionService {
     private final UserRepository users;
     private final MediaFileRepository media;
     private final AgencyService agency;
+    private final NotificationService notifications;
 
     /** Both inspections of a reservation. The departure draft is created on first use. */
     @Transactional
@@ -132,6 +133,8 @@ public class InspectionService {
             i.setAcknowledgedIp(ip);
             i.setAcknowledgedAgent(agent == null ? null : agent.substring(0, Math.min(300, agent.length())));
             inspections.save(i);
+            notifications.publish("STATE", "État du véhicule confirmé", "Le client a confirmé l’état avant la location (réservation n°" + r.getId() + ")",
+                    "/admin?tab=reservations&open=" + r.getId(), null, null, null, null);
         }
         return toDto(i);
     }

@@ -4,6 +4,7 @@ import com.example.locationBackEnd.entity.MediaFile;
 import com.example.locationBackEnd.repository.MediaFileRepository;
 import com.example.locationBackEnd.service.FileStorageService;
 import com.example.locationBackEnd.service.InspectionService;
+import com.example.locationBackEnd.service.NotificationService;
 import jakarta.annotation.Resource;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class MediaController {
     private final FileStorageService storage;
     private final MediaFileRepository repo;
     private final InspectionService inspections;
+    private final NotificationService notifications;
 
     private static final Pattern INSPECTION_TAG =
             Pattern.compile("^(DEPARTURE|RETURN):(front|rear|left|right|interior|dashboard|video|extra)$");
@@ -53,6 +55,9 @@ public class MediaController {
             for (MediaFile old : repo.findByOwnerTypeAndOwnerIdAndTag(ownerType, ownerId, t))
                 if (!old.getId().equals(saved.getId())) storage.delete(old);
         }
+        if (ownerType == MediaFile.Owner.USER)
+            notifications.publish("DOCUMENT", "Nouveau document à vérifier",
+                    kind == MediaFile.Kind.LICENSE ? "Permis de conduire" : "Pièce d’identité", "/admin?tab=clients", null, null, null, null);
         return ResponseEntity.status(HttpStatus.CREATED).body(MediaDto.of(saved));
     }
 
@@ -62,14 +67,14 @@ public class MediaController {
     }
 
     @GetMapping("/{id}/content")
-    public ResponseEntity<Resource> content(@PathVariable String id) throws IOException {
+    public ResponseEntity<Resource> content(@PathVariable String id) {
         MediaFile f = find(id);
         if (!storage.exists(f)) throw new EntityNotFoundException("Fichier introuvable sur le serveur");
-        boolean sensitive = f.getOwnerType() != MediaFile.Owner.CAR && f.getOwnerType() != MediaFile.Owner.AGENCY;
+        boolean open = f.getOwnerType() == MediaFile.Owner.CAR || f.getOwnerType() == MediaFile.Owner.AGENCY;
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(f.getContentType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(f.getStoredName()).build().toString())
-                .cacheControl(sensitive ? CacheControl.noStore() : CacheControl.maxAge(Duration.ofHours(1)))
+                .cacheControl(open ? CacheControl.maxAge(Duration.ofHours(1)) : CacheControl.noStore())
                 .body((Resource) storage.load(f));
     }
 

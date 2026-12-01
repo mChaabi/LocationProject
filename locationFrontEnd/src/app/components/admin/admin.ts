@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CarService } from '../../services/car-service';
 import { ReservationService } from '../../services/reservation-service';
@@ -11,6 +11,9 @@ import { AdminClientsComponent } from './admin-clients/admin-clients';
 import { CarMediaComponent } from './car-media/car-media';
 import { ReservationFileComponent } from './reservation-file/reservation-file';
 import { AdminAgencyComponent } from './admin-agency';
+import { AdminCarsComponent } from './admin-cars';
+import { ActivatedRoute } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-admin',
@@ -20,7 +23,8 @@ import { AdminAgencyComponent } from './admin-agency';
     AdminClientsComponent,
     CarMediaComponent,
     ReservationFileComponent,
-    AdminAgencyComponent
+    AdminAgencyComponent,
+    AdminCarsComponent,
   ],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
@@ -33,6 +37,9 @@ export class AdminComponent implements OnInit {
   reservations = signal<any[]>([]);
   showForm = signal(false);
   editingId = signal<string | null>(null);
+  private route = inject(ActivatedRoute);
+  private qp = toSignal(this.route.queryParamMap);
+  pendingOpen = signal<number | null>(null);
 
   private fb = inject(FormBuilder);
   private pricing = inject(PricingService);
@@ -106,6 +113,26 @@ export class AdminComponent implements OnInit {
       },
     ];
   });
+
+  constructor() {
+    // if you already have a constructor, add the two effects inside it
+    effect(() => {
+      const q = this.qp(),
+        t = q?.get('tab'),
+        o = q?.get('open');
+      if (t) this.tab.set(t as any);
+      if (o) this.pendingOpen.set(+o);
+    });
+    effect(() => {
+      const id = this.pendingOpen(),
+        list = this.reservations();
+      const r = id ? list.find((x: any) => x.id === id) : null;
+      if (r) {
+        this.file.set(r);
+        this.pendingOpen.set(null);
+      }
+    });
+  }
 
   ngOnInit() {
     this.carService.getAllCars();

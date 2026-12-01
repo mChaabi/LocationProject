@@ -3,9 +3,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../services/auth-service';
+import { NotificationBellComponent } from '../../shared/notification-bell';
 
 @Component({
-  selector: 'app-navbar', standalone: true, imports: [RouterLink, RouterLinkActive],
+  selector: 'app-navbar', standalone: true, imports: [RouterLink, RouterLinkActive, NotificationBellComponent],
   templateUrl: './navbar.html', styleUrl: './navbar.css'
 })
 export class NavbarComponent {

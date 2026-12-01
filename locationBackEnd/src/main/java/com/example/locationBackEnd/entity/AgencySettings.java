@@ -23,5 +23,6 @@ public class AgencySettings {
     @Column(columnDefinition = "TEXT") private String legalInfo;   // registration numbers, etc.
     private String countryCode;                                    // for WhatsApp links, e.g. "33"
     private double deposit;
+    private String notifyEmail;
     @Column(columnDefinition = "TEXT") private String terms;       // one clause per line
 }

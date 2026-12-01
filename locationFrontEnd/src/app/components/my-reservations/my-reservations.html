@@ -51,22 +51,26 @@
             <span>🚗</span>
             @if (r.carImage) {
               <img [src]="r.carImage" alt="" (error)="$any($event.target).remove()" />
+              <p class="next">👉 {{ hint(r) }}</p>
             }
           </div>
           <div class="grow">
             <h3>{{ r.carName }}</h3>
             <p>📅 {{ r.dateDebut }} → {{ r.dateFin }}</p>
+            <p class="next">👉 {{ hint(r) }}</p>
             @if (r.extras) {
               <small>➕ {{ r.extras }}</small>
             }
             @if (r.promoCode) {
               <small class="promo-tag">🏷️ {{ r.promoCode }}</small>
+              <p class="next">👉 {{ hint(r) }}</p>
             }
           </div>
           <div class="amount">
             <b>{{ r.prixTotal }}€</b>
             @if (r.remise > 0) {
               <small class="save">−{{ r.remise }}€ économisés</small>
+              <p class="next">👉 {{ hint(r) }}</p>
             }
           </div>
         </div>

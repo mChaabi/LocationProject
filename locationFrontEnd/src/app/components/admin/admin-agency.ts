@@ -2,10 +2,12 @@ import { Component, OnInit, computed, effect, inject, signal } from '@angular/co
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AgencyService, BrandKind } from '../../services/agency-service';
 import { saveBlob } from '../../shared/download';
+import { SystemHealthComponent } from '../../shared/system-health';
 
 @Component({
-  selector: 'app-admin-agency', standalone: true, imports: [ReactiveFormsModule],
+  selector: 'app-admin-agency', standalone: true, imports: [ReactiveFormsModule, SystemHealthComponent],
   template: `
+  <app-system-health />
     <div class="bar"><h2>Mon agence</h2>
       <button class="soft" (click)="preview()">📄 Aperçu du contrat (PDF)</button></div>
 

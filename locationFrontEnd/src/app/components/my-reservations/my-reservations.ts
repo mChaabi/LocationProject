@@ -74,6 +74,15 @@ export class MyReservationsComponent implements OnInit {
     return r.statut !== 'annulee' && r.dateDebut > this.today;
   }
 
+  hint(r: any): string {
+    if (r.statut === 'annulee') return 'Réservation annulée.';
+    if (r.statut === 'en_attente')
+      return 'L’agence vérifie votre dossier : vous serez prévenu dès l’acceptation.';
+    return r.dateDebut > this.today
+      ? `Réservation acceptée ✅ Rendez-vous le ${r.dateDebut} avec votre permis et votre pièce d’identité.`
+      : `Location en cours. Retour prévu le ${r.dateFin}.`;
+  }
+
   cancel(r: any) {
     this.error.set('');
     this.api.cancel(r.id, String(this.user()!.id)).subscribe({

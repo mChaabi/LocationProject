@@ -112,37 +112,7 @@
         </div>
       }
 
-      @case ('cars') {
-        <div class="bar">
-          <h2>Voitures</h2>
-          <button class="btn" (click)="openForm()">+ Ajouter</button>
-        </div>
-        <div class="table">
-          @for (c of cars(); track c.id; let i = $index) {
-            <div class="row" [style.--i]="i">
-              <img
-                [src]="
-                  c.imageUrL ||
-                  'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
-                "
-                alt=""
-              />
-              <div class="grow">
-                <b>{{ c.marque }} {{ c.modele }}</b
-                ><small>{{ c.typeBoite }} · {{ c.annee }}</small>
-              </div>
-              <b>{{ c.prixJournalier }}€</b>
-              <button class="pill" [class.ok]="c.disponible" (click)="toggle(c)">
-                {{ c.disponible ? 'Disponible' : 'Indisponible' }}
-              </button>
-              <button class="ghost" (click)="mediaCar.set(c)" title="Photos">📷</button>
-              <button class="ghost" (click)="openForm(c)">✏️</button>
-              <button class="ghost red" (click)="remove(c)">🗑️</button>
-            </div>
-          }
-        </div>
-      }
-
+      @case ('cars') { <app-admin-cars /> }
       @case ('reservations') {
         <div class="bar"><h2>Réservations</h2></div>
         <div class="table">

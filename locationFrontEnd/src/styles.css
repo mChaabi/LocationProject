@@ -61,3 +61,4 @@ em { font-style:normal; background:linear-gradient(90deg,var(--primary),var(--pr
 .soft:hover { transform:translateY(-2px); background:#e0e7ff; }
 .avatar { width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:50%; color:#fff; font:700 .85rem 'Inter'; background:linear-gradient(135deg,var(--primary),var(--primary-2)); }
 .empty { color:var(--muted); text-align:center; padding:40px; }
+.btn.danger { background:#ef4444; }

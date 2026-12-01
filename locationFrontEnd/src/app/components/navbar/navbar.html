@@ -30,6 +30,7 @@
         <a routerLink="/login" class="login">Connexion</a>
         <a routerLink="/register" class="cta">Inscription</a>
       }
+      @if (auth.isAdmin()) { <app-notification-bell /> }
       <button class="burger" [class.open]="menuOpen()" (click)="menuOpen.set(!menuOpen())" aria-label="Menu">
         <span></span><span></span><span></span>
       </button>

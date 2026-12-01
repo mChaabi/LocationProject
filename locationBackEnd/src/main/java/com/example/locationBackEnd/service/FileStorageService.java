@@ -4,10 +4,12 @@ import com.example.locationBackEnd.entity.MediaFile;
 import com.example.locationBackEnd.repository.MediaFileRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.FileSystemResource;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,7 +38,9 @@ public class FileStorageService {
         log.info("Dossier des fichiers envoyés : {}", root);
     }
 
+    public Path root() { return root; }
     public boolean exists(MediaFile f) { return Files.exists(root.resolve(f.getStoredName())); }
+    public Resource load(MediaFile f) { return new FileSystemResource(root.resolve(f.getStoredName())); }
 
     /** Backwards-compatible overload without tag */
     public MediaFile store(MultipartFile file, MediaFile.Owner owner, String ownerId, MediaFile.Kind kind) throws IOException {
@@ -77,7 +81,6 @@ public class FileStorageService {
     }
 
     public byte[] read(MediaFile f) throws IOException { return Files.readAllBytes(root.resolve(f.getStoredName())); }
-    public Resource load(MediaFile f) throws MalformedURLException { return new UrlResource(root.resolve(f.getStoredName()).toUri()); }
     public void delete(MediaFile f) throws IOException { Files.deleteIfExists(root.resolve(f.getStoredName())); repo.delete(f); }
 
     private static IllegalArgumentException bad(String m) { return new IllegalArgumentException(m); }
