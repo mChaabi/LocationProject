@@ -97,6 +97,7 @@ public class ReservationService {
         Car car = carRepository.findById(r.getCarId()).orElse(null);
         return new ReservationResponse(
                 r.getId(),
+                r.getUserId(),
                 car == null ? "-" : car.getMarque() + " " + car.getModele(),
                 car == null ? null : car.getImageUrL(),
                 r.getDateDebut(),

@@ -54,6 +54,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body("Fichier trop volumineux");
     }
 
+    @ExceptionHandler(java.io.IOException.class)
+    public ResponseEntity<String> handleIo(java.io.IOException ex) {
+        log.error("Erreur fichier", ex);
+        return ResponseEntity.internalServerError().body("Fichier introuvable ou illisible sur le serveur");
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<String> forbidden(AccessDeniedException ex) { return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Accès refusé"); }
 

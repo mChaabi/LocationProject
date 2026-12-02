@@ -5,13 +5,14 @@ import { AuthService } from '../../services/auth-service';
 import { Loyalty } from '../../models/pricing';
 import { ContractService } from '../../services/contract-service';
 import { saveBlob } from '../../shared/download';
+import { DatePipe } from '@angular/common';
 
 type Filter = 'all' | 'en_attente' | 'confirmee' | 'annulee';
 
 @Component({
   selector: 'app-my-reservations',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   templateUrl: './my-reservations.html',
   styleUrl: './my-reservations.css',
 })
@@ -20,8 +21,16 @@ export class MyReservationsComponent implements OnInit {
   private user = inject(AuthService).currentUser;
   private today = new Date().toISOString().slice(0, 10);
   private contracts = inject(ContractService);
+  busy = signal<number | null>(null);
   contract(r: any) {
-    this.contracts.pdf(r.id).subscribe((b) => saveBlob(b, `contrat-${r.id}.pdf`));
+    this.busy.set(r.id);
+    this.contracts.pdf(r.id).subscribe({
+      next: (b) => {
+        saveBlob(b, `contrat-${r.id}.pdf`);
+        this.busy.set(null);
+      },
+      error: () => this.busy.set(null),
+    });
   }
 
   list = signal<any[] | null>(null); // null = loading
@@ -49,7 +58,7 @@ export class MyReservationsComponent implements OnInit {
     };
   });
   visible = computed(() =>
-    (this.list() ?? []).filter((r) => this.filter() === 'all' || r.statut === this.filter()),
+    (this.list() ?? []).filter((r) => this.filter() === 'all' || r.statut === this.filter())
   );
 
   ngOnInit() {

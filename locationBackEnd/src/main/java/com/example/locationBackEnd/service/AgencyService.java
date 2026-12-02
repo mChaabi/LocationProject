@@ -49,7 +49,9 @@ public class AgencyService {
     }
 
     public void removeAsset(MediaFile.Kind kind) throws IOException { for (MediaFile f : all(kind)) storage.delete(f); }
-    public Optional<MediaFile> asset(MediaFile.Kind kind) { return all(kind).stream().findFirst(); }
+    public Optional<MediaFile> asset(MediaFile.Kind kind) {
+        return all(kind).stream().filter(storage::exists).findFirst();   // ignore records whose file is gone
+    }
     public byte[] read(MediaFile f) throws IOException { return storage.read(f); }
     public byte[] bytes(MediaFile.Kind kind) throws IOException {
         Optional<MediaFile> f = asset(kind);
