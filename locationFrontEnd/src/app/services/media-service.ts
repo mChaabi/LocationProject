@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MediaItem, Review } from '../models/media';
+import { map } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MediaService {
@@ -33,4 +34,8 @@ export class MediaService {
   remove(id: string) {
     return this.http.delete<void>(`${this.api}/${id}`);
   }
+
+  signedUrl(id: string) {
+  return this.http.get<{ token: string }>(`${this.api}/${id}/link`).pipe(map(r => `${this.api}/${id}/content?t=${r.token}`));
+}
 }

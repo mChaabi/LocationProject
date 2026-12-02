@@ -133,8 +133,9 @@ public class InspectionService {
             i.setAcknowledgedIp(ip);
             i.setAcknowledgedAgent(agent == null ? null : agent.substring(0, Math.min(300, agent.length())));
             inspections.save(i);
-            notifications.publish("STATE", "État du véhicule confirmé", "Le client a confirmé l’état avant la location (réservation n°" + r.getId() + ")",
-                    "/admin?tab=reservations&open=" + r.getId(), null, null, null, null);
+            String carName = cars.findById(r.getCarId()).map(c -> c.getMarque() + " " + c.getModele()).orElse("—");
+            String who = users.findById(Long.valueOf(r.getUserId())).map(u -> u.getPrenom() + " " + u.getNom()).orElse("Le client");
+            notifications.stateConfirmed(r.getId(), who, carName);
         }
         return toDto(i);
     }

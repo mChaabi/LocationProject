@@ -76,7 +76,8 @@ public class SystemController {
         String to = notifications.recipient();
         if (to == null) return Map.of("ok", false, "message", "Renseignez d’abord votre e-mail de notification.");
         try {
-            mailer.send(to, "Test AutoDrive : tout fonctionne ✅", "<p>Cet e-mail confirme que les notifications fonctionnent.</p>", null, null);
+            NotificationService.Mail m = notifications.testMail(to);
+            mailer.send(to, m.subject(), m.html(), notifications.inline(m.kind()), null, null);
             return Map.of("ok", true, "message", "E-mail envoyé à " + to + ". Regardez aussi vos courriers indésirables.");
         } catch (Exception e) {
             return Map.of("ok", false, "message", AsyncMailer.readable(e));

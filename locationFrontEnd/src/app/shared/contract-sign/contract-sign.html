@@ -99,7 +99,12 @@
           @if (error()) {
             <p class="err">{{ error() }}</p>
           }
-          <button class="btn" [disabled]="!hasSig() || !accepted() || sending()">
+          <button
+            type="button"
+            class="btn"
+            [disabled]="!hasSig() || !accepted() || sending()"
+            (click)="sign()"
+          >
             {{ sending() ? 'Signature en cours…' : '✍️ Signer le contrat' }}
           </button>
         </div>

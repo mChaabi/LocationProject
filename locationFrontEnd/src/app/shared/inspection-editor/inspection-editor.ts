@@ -64,12 +64,17 @@ export class InspectionEditorComponent implements OnInit {
   pct = computed(() => { const c = this.checklist(); return Math.round(100 * c.filter(i => i.ok).length / c.length); });
   missing = computed(() => this.checklist().filter(i => !i.ok).map(i => i.label));
   ready = computed(() => this.missing().length === 0);
+  videoSrc = signal<string | null>(null);
 
   /** The form is refilled only when the inspection changes, never after a simple upload */
   private key = computed(() => this.type() + ':' + (this.current()?.id ?? 'none'));
 
+  
   constructor() {
-    effect(() => { this.key(); untracked(() => this.hydrate()); });
+    effect(() => {
+  const v = this.slotRefs()['video'];
+  untracked(() => { this.videoSrc.set(null); if (v) this.media.signedUrl(v.id).subscribe(u => this.videoSrc.set(u)); });
+});
   }
 
   ngOnInit() { this.load(); }

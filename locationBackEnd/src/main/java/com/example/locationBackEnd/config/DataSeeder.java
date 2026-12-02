@@ -3,6 +3,7 @@ package com.example.locationBackEnd.config;
 import com.example.locationBackEnd.entity.*;
 import com.example.locationBackEnd.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,8 @@ public class DataSeeder implements CommandLineRunner {
     private final ExtraOptionRepository extras;
     private final DiscountRuleRepository rules;
     private final PromoCodeRepository promos;
+    @Value("${app.admin.email}") private String adminEmail;
+    @Value("${app.admin.password}") private String adminPassword;
 
     @Override
     public void run(String... args) {
@@ -57,6 +60,10 @@ public class DataSeeder implements CommandLineRunner {
         }
         if (promos.count() == 0) promos.save(PromoCode.builder().code("BIENVENUE10").percent(10).build());
 
+        if (!users.existsByEmail(adminEmail)) {
+            users.save(User.builder().nom("Admin").prenom("Agence").email(adminEmail)
+                    .password(encoder.encode(adminPassword)).telephone("0600000000").role("admin").build());
+        }
 
     }
 

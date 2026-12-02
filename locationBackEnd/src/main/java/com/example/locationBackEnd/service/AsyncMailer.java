@@ -14,36 +14,40 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.List;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class AsyncMailer {
 
-    public record MailJob(Long notificationId, String to, String subject, String html, byte[] pdf, String pdfName) {}
+    public record Inline(String cid, byte[] data, String type) {}
+    public record MailJob(Long notificationId, String to, String subject, String html, List<Inline> inline, byte[] pdf, String pdfName) {}
 
     private final ObjectProvider<JavaMailSender> sender;
     private final NotificationRepository repo;
     @Value("${spring.mail.username:}") private String user;
     @Value("${app.mail.from:no-reply@autodrive.local}") private String from;
 
-    /** Runs after the database transaction is committed, in the background */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void on(MailJob j) {
         String status = "SENT", error = null;
-        try { send(j.to(), j.subject(), j.html(), j.pdf(), j.pdfName()); }
+        try { send(j.to(), j.subject(), j.html(), j.inline(), j.pdf(), j.pdfName()); }
         catch (Exception e) { status = "FAILED"; error = readable(e); log.error("E-mail non envoyé", e); }
         final String st = status, er = error;
         repo.findById(j.notificationId()).ifPresent(n -> { n.setEmailStatus(st); n.setEmailError(er); repo.save(n); });
     }
 
-    public void send(String to, String subject, String html, byte[] pdf, String pdfName) throws Exception {
+    public void send(String to, String subject, String html, List<Inline> inline, byte[] pdf, String pdfName) throws Exception {
         JavaMailSender s = sender.getIfAvailable();
         if (s == null || user == null || user.isBlank())
             throw new IllegalStateException("E-mail d’envoi non configuré : définissez MAIL_USER et MAIL_PASSWORD puis redémarrez le backend.");
         MimeMessage m = s.createMimeMessage();
-        MimeMessageHelper h = new MimeMessageHelper(m, pdf != null, "UTF-8");
-        h.setFrom(from); h.setTo(to); h.setSubject(subject); h.setText(html, true);
+        MimeMessageHelper h = new MimeMessageHelper(m, true, "UTF-8");
+        h.setFrom(from); h.setTo(to); h.setSubject(subject);
+        h.setText(html, true);                                   // the text first, then the inline images
+        for (Inline i : inline) h.addInline(i.cid(), new ByteArrayResource(i.data()), i.type());
         if (pdf != null) h.addAttachment(pdfName, new ByteArrayResource(pdf), "application/pdf");
         s.send(m);
     }
