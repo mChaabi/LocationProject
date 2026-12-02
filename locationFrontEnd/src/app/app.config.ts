@@ -4,11 +4,13 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 import { authInterceptor, errorInterceptor } from './core/http';
 import { AuthService } from './services/auth-service';
+import { initNative } from './core/native';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    provideAppInitializer(() => { void initNative(); }),
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     provideAppInitializer(() => inject(AuthService).restore())
   ]

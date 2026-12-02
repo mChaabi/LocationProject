@@ -10,6 +10,7 @@ import { AdminComponent } from './components/admin/admin';
 import { adminGuard, authGuard } from './core/admin-guard';
 import { MyReservationsComponent } from './components/my-reservations/my-reservations';
 import { MyDocumentsComponent } from './components/my-documents/my-documents';
+import { AccountComponent } from './components/account/account';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' }, // Redirection par défaut vers l'accueil
@@ -42,4 +43,5 @@ export const routes: Routes = [
   { path: 'cars', component: CarListComponent },
   { path: 'cars/:id', component: CarDetailComponent },
   { path: 'mes-documents', component: MyDocumentsComponent, canActivate: [authGuard] },
+  { path: 'mon-compte', component: AccountComponent, canActivate: [authGuard] }
 ];

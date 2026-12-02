@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Reservation } from '../models/reservation';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { Loyalty, Quote } from '../models/pricing';
+import { toAbsolute } from '../shared/media-url';
 
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
@@ -15,9 +16,10 @@ export class ReservationService {
     return this.http.post(`${this.apiUrl}/create`, reservation);
   }
 
-  getUserReservations(userId: string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/user/${userId}`);
-  }
+  getUserReservations(userId: string) {
+  return this.http.get<any[]>(`${this.apiUrl}/user/${userId}`)
+    .pipe(map(l => l.map(r => ({ ...r, carImage: toAbsolute(r.carImage) }))));
+}
 
   deleteReservation(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);

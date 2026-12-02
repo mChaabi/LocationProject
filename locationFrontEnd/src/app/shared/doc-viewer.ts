@@ -13,6 +13,8 @@ import { timeout } from 'rxjs';
 import { MediaService } from '../services/media-service';
 import { MediaItem, Review } from '../models/media';
 import { ViewerService } from './viewer-service';
+import { saveBlob } from './download';
+import { Capacitor } from '@capacitor/core';
 
 @Component({
   selector: 'app-doc-viewer',
@@ -23,13 +25,13 @@ import { ViewerService } from './viewer-service';
         <header>
           <b class="name">{{ m.name }}</b>
           @if (m.ownerType !== 'RESERVATION') {
-            <span [class]="'st ' + m.review">{{ labels[m.review] }}</span>
+          <span [class]="'st ' + m.review">{{ labels[m.review] }}</span>
           }
           <div class="tools">
             @if (!isPdf()) {
-              <button (click)="zoom(-0.25)" title="Zoom -">−</button>
-              <button (click)="zoom(0.25)" title="Zoom +">+</button>
-              <button (click)="rotate()" title="Pivoter">⟳</button>
+            <button (click)="zoom(-0.25)" title="Zoom -">−</button>
+            <button (click)="zoom(0.25)" title="Zoom +">+</button>
+            <button (click)="rotate()" title="Pivoter">⟳</button>
             }
             <button (click)="download()" [disabled]="!raw()" title="Télécharger">⬇</button>
             <button (click)="viewer.close()" title="Fermer">✕</button>
@@ -38,45 +40,47 @@ import { ViewerService } from './viewer-service';
 
         <div class="stage">
           @if (state() === 'loading') {
-            <div class="wait"><i class="spin"></i>Chargement du document…</div>
+          <div class="wait"><i class="spin"></i>Chargement du document…</div>
           } @else if (state() === 'error') {
-            <div class="wait">
-              ⚠️ {{ error() }}<button class="soft" (click)="load(m)">Réessayer</button>
-            </div>
-          } @else if (isPdf()) {
-            <iframe [src]="safe()!" title="Document"></iframe>
-          } @else {
-            <div class="imgwrap" (wheel)="onWheel($event)">
-              <img
-                [src]="raw()!"
-                [alt]="m.name"
-                [style.transform]="'scale(' + scale() + ') rotate(' + angle() + 'deg)'"
-              />
-            </div>
+          <div class="wait">
+            ⚠️ {{ error() }}<button class="soft" (click)="load(m)">Réessayer</button>
+          </div>
+          } @else if (isPdf()) { @if (native) {
+          <div class="wait">
+            📄 Document PDF<button class="ok" (click)="download()">Ouvrir le PDF</button>
+          </div>
+          } @else { <iframe [src]="safe()!" title="Document"></iframe> } } @else {
+          <div class="imgwrap" (wheel)="onWheel($event)">
+            <img
+              [src]="raw()!"
+              [alt]="m.name"
+              [style.transform]="'scale(' + scale() + ') rotate(' + angle() + 'deg)'"
+            />
+          </div>
           }
         </div>
 
         @if (viewer.admin()) {
-          <footer>
-            @if (rejecting()) {
-              <input
-                [value]="note()"
-                (input)="note.set($any($event.target).value)"
-                placeholder="Motif du refus (photo floue, document expiré…)"
-              />
-              <button class="no" [disabled]="!note().trim()" (click)="review('REJECTED')">
-                Confirmer le refus
-              </button>
-              <button class="soft" (click)="rejecting.set(false)">Annuler</button>
-            } @else {
-              <button class="ok" (click)="review('VERIFIED')">✓ Valider le document</button>
-              <button class="no" (click)="rejecting.set(true)">✕ Refuser</button>
-            }
-          </footer>
+        <footer>
+          @if (rejecting()) {
+          <input
+            [value]="note()"
+            (input)="note.set($any($event.target).value)"
+            placeholder="Motif du refus (photo floue, document expiré…)"
+          />
+          <button class="no" [disabled]="!note().trim()" (click)="review('REJECTED')">
+            Confirmer le refus
+          </button>
+          <button class="soft" (click)="rejecting.set(false)">Annuler</button>
+          } @else {
+          <button class="ok" (click)="review('VERIFIED')">✓ Valider le document</button>
+          <button class="no" (click)="rejecting.set(true)">✕ Refuser</button>
+          }
+        </footer>
         }
       </div>
     </div>
-  }`,
+    }`,
   styles: [
     `
       .overlay {
@@ -131,9 +135,7 @@ import { ViewerService } from './viewer-service';
         border-radius: 10px;
         background: var(--bg);
         cursor: pointer;
-        transition:
-          transform 0.25s var(--ease),
-          background 0.25s;
+        transition: transform 0.25s var(--ease), background 0.25s;
       }
       .tools button:hover:not(:disabled) {
         background: #e0e7ff;
@@ -238,6 +240,7 @@ export class DocViewerComponent implements OnDestroy {
   readonly viewer = inject(ViewerService);
   private media = inject(MediaService);
   private sanitizer = inject(DomSanitizer);
+  native = Capacitor.isNativePlatform();
 
   labels: Record<Review, string> = {
     PENDING: 'En vérification',
@@ -300,10 +303,10 @@ export class DocViewerComponent implements OnDestroy {
             e?.name === 'TimeoutError'
               ? 'Le serveur met trop de temps à répondre.'
               : e?.status === 0
-                ? 'Le serveur ne répond pas : backend arrêté ou problème CORS.'
-                : e?.status === 404
-                  ? 'Le fichier n’existe plus sur le serveur : demandez au client de le renvoyer.'
-                  : `Erreur ${e?.status} : ${detail || 'voir la console du backend'}`,
+              ? 'Le serveur ne répond pas : backend arrêté ou problème CORS.'
+              : e?.status === 404
+              ? 'Le fichier n’existe plus sur le serveur : demandez au client de le renvoyer.'
+              : `Erreur ${e?.status} : ${detail || 'voir la console du backend'}`
           );
         },
       });
@@ -329,14 +332,11 @@ export class DocViewerComponent implements OnDestroy {
     e.preventDefault();
     this.zoom(e.deltaY < 0 ? 0.15 : -0.15);
   }
-  download() {
+  async download() {
     const r = this.raw(),
       m = this.viewer.item();
     if (!r || !m) return;
-    const a = document.createElement('a');
-    a.href = r;
-    a.download = m.name;
-    a.click();
+    saveBlob(await (await fetch(r)).blob(), m.name);
   }
   @HostListener('document:keydown.escape') onEsc() {
     if (this.viewer.item()) this.viewer.close();
