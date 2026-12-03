@@ -1,6 +1,7 @@
 package com.example.locationBackEnd.controller;
 
 import com.example.locationBackEnd.entity.AgencySettings;
+import com.example.locationBackEnd.entity.MediaFile;
 import com.example.locationBackEnd.repository.MediaFileRepository;
 import com.example.locationBackEnd.service.AgencyService;
 import com.example.locationBackEnd.service.AsyncMailer;
@@ -69,6 +70,16 @@ public class SystemController {
         s.setNotifyEmail(f.email().trim());
         agency.save(s);
         return health();
+    }
+
+    @PostMapping("/clean-missing")
+    public Map<String, Object> cleanMissing() {
+        List<MediaFile> lost = media.findAll().stream()
+                .filter(f -> !storage.exists(f))
+                .filter(f -> f.getKind() != MediaFile.Kind.CONTRACT_PDF && f.getKind() != MediaFile.Kind.CLIENT_SIGNATURE)
+                .toList();
+        media.deleteAll(lost);                       // the file is already gone: only the record is removed
+        return Map.of("removed", lost.size());
     }
 
     @PostMapping("/test-email")

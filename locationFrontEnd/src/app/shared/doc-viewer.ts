@@ -305,8 +305,10 @@ export class DocViewerComponent implements OnDestroy {
               : e?.status === 0
               ? 'Le serveur ne répond pas : backend arrêté ou problème CORS.'
               : e?.status === 404
-              ? 'Le fichier n’existe plus sur le serveur : demandez au client de le renvoyer.'
-              : `Erreur ${e?.status} : ${detail || 'voir la console du backend'}`
+              ? this.viewer.admin()
+                ? "Le fichier n'existe plus sur le serveur : demandez au client de le renvoyer."
+                : 'Ce fichier a été perdu sur le serveur. Fermez cette fenêtre, supprimez-le puis envoyez-le à nouveau.'
+              : 'Erreur lors du chargement du document.'
           );
         },
       });

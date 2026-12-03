@@ -1,106 +1,83 @@
 <section class="page">
-  <header class="head">
-    <h1>Mes <em>réservations</em></h1>
-    <p>Suivez vos locations en temps réel.</p>
-  </header>
+  <header class="head"><h1>Mes <em>réservations</em></h1><p>Suivez vos locations en temps réel.</p></header>
 
   @if (loyalty(); as l) {
-  <div class="loyal" [attr.data-tier]="l.tier">
-    <div class="medal">🏅</div>
-    <div class="grow">
-      <b>Niveau {{ l.tier }}</b> <span>· −{{ l.rate }}% sur chaque location</span>
-      <div class="track"><i [style.width.%]="l.progress"></i></div>
-      <small>
-        @if (l.nextTier) { Encore {{ l.toNext }} location(s) confirmée(s) pour atteindre
-        {{ l.nextTier }} (−{{ l.nextRate }}%) } @else { Niveau maximum atteint 🎉 }
-      </small>
+    <div class="loyal" [attr.data-tier]="l.tier">
+      <div class="medal">🏅</div>
+      <div class="grow">
+        <b>Niveau {{ l.tier }}</b> <span>· −{{ l.rate }}% sur chaque location</span>
+        <div class="track"><i [style.width.%]="l.progress"></i></div>
+        <small>@if (l.nextTier) { Encore {{ l.toNext }} location(s) confirmée(s) pour atteindre {{ l.nextTier }} (−{{ l.nextRate }}%) } @else { Niveau maximum atteint 🎉 }</small>
+      </div>
+      <div class="num"><b>{{ l.rentals }}</b><small>locations</small></div>
     </div>
-    <div class="num">
-      <b>{{ l.rentals }}</b
-      ><small>locations</small>
-    </div>
-  </div>
   }
 
-  <div class="tabs">
+  <div class="seg" [style.--idx]="activeIdx()">
+    <i></i>
     @for (t of tabs; track t.key) {
-    <button [class.on]="filter() === t.key" (click)="filter.set(t.key)">
-      {{ t.label }} <span>{{ counts()[t.key] }}</span>
-    </button>
+      <button type="button" [class.on]="filter() === t.key" (click)="filter.set(t.key)">{{ t.label }} <span>{{ counts()[t.key] }}</span></button>
     }
   </div>
 
-  @if (error()) {
-  <p class="err">{{ error() }}</p>
-  } @if (list() === null) { @for (n of [1, 2]; track n) {
-  <div class="skeleton"></div>
-  } } @else { @for (r of visible(); track r.id; let i = $index) {
-  <article class="res" [style.--i]="i" [class.cancelled]="r.statut === 'annulee'">
-    <div class="top">
-      <div class="thumb">
-        <span>🚗</span>
-        @if (r.carImage) {
-        <img [src]="r.carImage" alt="" (error)="$any($event.target).remove()" />
-        <p class="next">👉 {{ hint(r) }}</p>
-        }
-      </div>
-      <div class="grow">
-        <h3>{{ r.carName }}</h3>
-        <p>📅 {{ r.dateDebut | date : 'dd/MM/yyyy' }} → {{ r.dateFin | date : 'dd/MM/yyyy' }}</p>
-        <button class="ghost" [disabled]="busy() === r.id" (click)="contract(r)">
-          {{ busy() === r.id ? 'Préparation…' : '📄 Contrat (PDF)' }}
-        </button>
-        <p class="next">👉 {{ hint(r) }}</p>
-        @if (r.extras) {
-        <small>➕ {{ r.extras }}</small>
-        } @if (r.promoCode) {
-        <small class="promo-tag">🏷️ {{ r.promoCode }}</small>
-        <p class="next">👉 {{ hint(r) }}</p>
-        }
-      </div>
-      <div class="amount">
-        <b>{{ r.prixTotal }}€</b>
-        @if (r.remise > 0) {
-        <small class="save">−{{ r.remise }}€ économisés</small>
-        <p class="next">👉 {{ hint(r) }}</p>
-        }
-      </div>
-    </div>
+  @if (error()) { <p class="err">{{ error() }}</p> }
 
-    @if (r.statut === 'annulee') {
-    <div class="cancelled-banner">✖ Réservation annulée</div>
-    } @else {
-    <ol class="timeline" [style.--p]="progress(r)">
-      @for (s of steps; track s; let k = $index) {
-      <li [class.done]="step(r) > k">
-        <span class="dot">{{ step(r) > k ? '✓' : k + 1 }}</span
-        >{{ s }}
-      </li>
-      }
-    </ol>
-    } @if (r.statut !== 'annulee') {
-    <div class="actions">
-      <button class="ghost" (click)="contract(r)">📄 Contrat (PDF)</button>
-    </div>
-    } @if (r.inspectionToken) {
-    <a class="ghost" [routerLink]="['/etat-du-vehicule', r.inspectionToken]">📹 État du véhicule</a>
-    } @if (canCancel(r)) {
-    <div class="actions">
-      @if (confirming() === r.id) {
-      <span>Annuler cette réservation ?</span>
-      <button class="danger" (click)="cancel(r)">Oui, annuler</button>
-      <button class="ghost" (click)="confirming.set(null)">Non</button>
-      } @else {
-      <button class="ghost" (click)="confirming.set(r.id)">Annuler la réservation</button>
-      }
-    </div>
+  @if (list() === null) {
+    @for (n of [1, 2]; track n) { <div class="sk"></div> }
+  } @else {
+    @for (r of visible(); track r.id; let i = $index) {
+      <article class="res" [class.cancelled]="r.statut === 'annulee'" [style.--i]="i">
+        <div class="media">
+          🚗
+          @if (r.carImage) { <img [src]="r.carImage" alt="" (error)="$any($event.target).remove()"> }
+          <span [class]="'pill ' + status(r).key">{{ status(r).label }}</span>
+        </div>
+
+        <div class="info">
+          <small>Réservation n°{{ r.id }}</small>
+          <h3>{{ r.carName }}</h3>
+          <div class="chips">
+            <span>📅 {{ r.dateDebut | date:'dd/MM/yyyy' }} → {{ r.dateFin | date:'dd/MM/yyyy' }}</span>
+            <span>🕒 {{ days(r) }} jour(s)</span>
+            @if (r.extras) { <span>➕ {{ r.extras }}</span> }
+          </div>
+        </div>
+
+        <div class="price">
+          <b>{{ r.prixTotal }}€</b>
+          @if (r.remise > 0) { <small>−{{ r.remise }}€ économisés</small> }
+          <em>{{ when(r) }}</em>
+        </div>
+
+        <p class="next">👉 {{ hint(r) }}</p>
+
+        @if (r.statut !== 'annulee') {
+          <ol class="timeline" [style.--p]="progress(r)">
+            @for (s of steps; track s; let k = $index) {
+              <li [class.done]="step(r) > k" [class.current]="step(r) === k + 1">
+                <span class="dot">{{ step(r) > k ? '✓' : k + 1 }}</span>{{ s }}
+              </li>
+            }
+          </ol>
+        }
+
+        <div class="actions">
+          @if (r.statut !== 'annulee') {
+            <button type="button" class="act" [disabled]="busy() === r.id" (click)="contract(r)">{{ busy() === r.id ? 'Préparation…' : '📄 Contrat (PDF)' }}</button>
+          }
+          @if (canCancel(r)) {
+            @if (confirming() === r.id) {
+              <span>Annuler cette réservation ?</span>
+              <button type="button" class="act solid" (click)="cancel(r)">Oui, annuler</button>
+              <button type="button" class="act" (click)="confirming.set(null)">Non</button>
+            } @else {
+              <button type="button" class="act red" (click)="confirming.set(r.id)">Annuler</button>
+            }
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="empty"><div>🧭</div><h3>Rien à afficher ici</h3><p>Vos réservations apparaîtront ici.</p><a routerLink="/cars" class="btn">Découvrir les voitures</a></div>
     }
-  </article>
-  } @empty {
-  <div class="empty">
-    <div>🧭</div>
-    <h3>Rien à afficher ici</h3>
-    <a routerLink="/cars" class="btn">Découvrir les voitures</a>
-  </div>
-  } }
+  }
 </section>
