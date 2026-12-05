@@ -1,1 +1,9 @@
-export const environment = { production: true, mobile: true, apiUrl: 'http://192.168.X.X:8080/api', webUrl: 'http://192.168.X.X:4200' };
+// The page and the API run on the same PC: reuse the address the browser used.
+const host = typeof location !== 'undefined' ? location.hostname : 'localhost';
+
+export const environment = {
+  production: false,
+  mobile: false,
+  apiUrl: `http://${host}:8080/api`,
+  webUrl: `http://${host}:4200`
+};
