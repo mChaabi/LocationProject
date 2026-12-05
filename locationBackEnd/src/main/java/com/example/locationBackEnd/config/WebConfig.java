@@ -12,7 +12,10 @@ public class WebConfig {
     public WebMvcConfigurer corsConfigurer(@Value("${app.cors.origins}") String[] origins) {
         return new WebMvcConfigurer() {
             @Override public void addCorsMappings(CorsRegistry r) {
-                r.addMapping("/**").allowedOrigins(origins).allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                r.addMapping("/**")
+                        .allowedOrigins(origins)
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                        .allowedOriginPatterns(origins)
                         .allowedHeaders("*").maxAge(3600);
             }
         };

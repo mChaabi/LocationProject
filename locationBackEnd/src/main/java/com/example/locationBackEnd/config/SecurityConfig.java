@@ -39,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/reservations/*/status", "/media/*/review").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/reservations/*", "/users/*").hasRole("ADMIN")
                         .anyRequest().authenticated())
+
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter())));
         return http.build();
     }

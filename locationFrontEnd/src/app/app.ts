@@ -5,10 +5,11 @@ import { FooterComponent } from './components/footer/footer';
 import { DocViewerComponent } from './shared/doc-viewer';
 import { ToastHostComponent } from './shared/toast-host';
 import { BottomNavComponent } from './shared/bottom-nav';
+import { ServerBannerComponent } from './shared/server-banner';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet,NavbarComponent,FooterComponent,DocViewerComponent,ToastHostComponent,BottomNavComponent],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, DocViewerComponent, ToastHostComponent, BottomNavComponent, ServerBannerComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

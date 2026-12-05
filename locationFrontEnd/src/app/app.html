@@ -1,6 +1,7 @@
 <app-navbar></app-navbar>
+<app-server-banner />
 
-<main style="min-height: 80vh; padding-top: 80px;">
+<main style="min-height: 80vh; padding-top: calc(80px + env(safe-area-inset-top, 0px));">
   <router-outlet></router-outlet>
 </main>
 <app-toast-host />

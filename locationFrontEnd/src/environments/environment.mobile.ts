@@ -1,1 +1,1 @@
-export const environment = { production: true, mobile: true, apiUrl: 'https://api.tu-dominio.com/api', webUrl: 'https://tu-dominio.com' };
+export const environment = { production: true, mobile: true, apiUrl: 'http://192.168.X.X:8080/api', webUrl: 'http://192.168.X.X:4200' };

@@ -1,9 +1,10 @@
-import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, switchMap, throwError } from 'rxjs';
+import { catchError, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../services/auth-service';
 import { ToastService } from '../services/toast-service';
+import { ServerStatus } from './server-status';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
@@ -25,11 +26,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(ToastService);
-  return next(req).pipe(catchError((err: HttpErrorResponse) => {
-    if (err.status === 0) toast.show('Connexion au serveur impossible. Vérifiez votre réseau.', 'error', 'net');
-    else if (err.status === 403) toast.show('Accès refusé.', 'error', 'forbidden');
-    else if (err.status === 429) toast.show(typeof err.error === 'string' ? err.error : 'Trop de tentatives.', 'warn', 'rate');
-    else if (err.status >= 500) toast.show('Erreur du serveur. Réessayez dans un instant.', 'error', 'server');
-    return throwError(() => err);
-  }));
+  const server = inject(ServerStatus);
+  return next(req).pipe(
+    tap(e => { if (e instanceof HttpResponse) server.markUp(); }),
+    catchError((err: HttpErrorResponse) => {
+      if (err.status === 0) server.markDown();               // one banner instead of one toast per request
+      else if (err.status === 403) toast.show('Accès refusé.', 'error', 'forbidden');
+      else if (err.status === 429) toast.show(typeof err.error === 'string' ? err.error : 'Trop de tentatives.', 'warn', 'rate');
+      else if (err.status >= 500) toast.show('Erreur du serveur. Réessayez dans un instant.', 'error', 'server');
+      return throwError(() => err);
+    })
+  );
 };

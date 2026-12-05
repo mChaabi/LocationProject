@@ -1,1 +1,1 @@
-export const environment = { apiUrl: 'http://localhost:8080/api', webUrl: 'http://localhost:4200' };
+export const environment = { apiUrl: 'http://192.168.1.20:8080/api', webUrl: 'http://192.168.1.20:4200' };
