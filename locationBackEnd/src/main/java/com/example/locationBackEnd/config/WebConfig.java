@@ -14,9 +14,8 @@ public class WebConfig {
             @Override public void addCorsMappings(CorsRegistry r) {
                 r.addMapping("/**")
                         .allowedOrigins(origins)
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                        .allowedOriginPatterns(origins)
-                        .allowedHeaders("*").maxAge(3600);
+                        .allowedOriginPatterns(origins)      // was allowedOrigins(origins): patterns understand "*"
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS").allowedHeaders("*").maxAge(3600);
             }
         };
     }

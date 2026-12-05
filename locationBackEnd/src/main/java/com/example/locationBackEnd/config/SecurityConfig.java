@@ -30,7 +30,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/login", "/auth/refresh", "/auth/logout", "/users/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/contacts/send").permitAll()
                         .requestMatchers("/inspections/public/**", "/contracts/share/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/cars/**", "/options", "/pricing/rules", "/agency", "/agency/logo",
+                        .requestMatchers(HttpMethod.GET, "/cars/**", "/options","/ping", "/pricing/rules", "/agency", "/agency/logo",
                                 "/media/**", "/reservations/quote").permitAll()          // /media/** is checked file by file in the controller
                         // admin only
                         .requestMatchers("/cars/**", "/options/**", "/pricing/**", "/promos/**", "/agency/**",

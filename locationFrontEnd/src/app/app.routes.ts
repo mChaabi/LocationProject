@@ -11,7 +11,7 @@ import { adminGuard, authGuard } from './core/admin-guard';
 import { MyReservationsComponent } from './components/my-reservations/my-reservations';
 import { MyDocumentsComponent } from './components/my-documents/my-documents';
 import { AccountComponent } from './components/account/account';
-import { environment } from '../environments/environment';
+import { environment } from '../environments/environment.production';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' }, // Redirection par défaut vers l'accueil
