@@ -22,4 +22,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     long countByUserIdAndStatut(String userId, String statut);
     Optional<Reservation> findByInspectionToken(String token);
+
+    List<Reservation> findByStatutAndDateDebut(String statut, LocalDate dateDebut);
 }

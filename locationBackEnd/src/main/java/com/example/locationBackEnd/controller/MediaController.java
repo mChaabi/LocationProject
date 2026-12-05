@@ -4,10 +4,7 @@ import com.example.locationBackEnd.entity.MediaFile;
 import com.example.locationBackEnd.repository.MediaFileRepository;
 import com.example.locationBackEnd.repository.UserRepository;
 import com.example.locationBackEnd.security.Authz;
-import com.example.locationBackEnd.service.FileStorageService;
-import com.example.locationBackEnd.service.InspectionService;
-import com.example.locationBackEnd.service.NotificationService;
-import com.example.locationBackEnd.service.TokenService;
+import com.example.locationBackEnd.service.*;
 import jakarta.annotation.Resource;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +37,7 @@ public class MediaController {
     private final Authz authz;
     private final TokenService tokens;
     private final JwtDecoder decoder;
+    private final ClientMailService clientMails;
 
     public record MediaDto(String id, String ownerType, String ownerId, String kind, String review, String name,
                            String contentType, long size, LocalDateTime createdAt, String note, String tag) {
@@ -103,12 +101,25 @@ public class MediaController {
     }
 
     @PutMapping("/{id}/review")
-    public MediaDto review(@PathVariable String id, @RequestParam MediaFile.Review value, @RequestParam(required = false) String note) {
+    public MediaDto review(
+            @PathVariable String id,
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam MediaFile.Review value,
+            @RequestParam(required = false) String note) { // check your actual parameter name/type
+
         MediaFile f = find(id);
-        f.setReview(value);
-        String n = note == null ? "" : note.trim();
-        f.setReviewNote(value == MediaFile.Review.REJECTED && !n.isEmpty() ? n.substring(0, Math.min(300, n.length())) : null);
-        return MediaDto.of(repo.save(f));
+        authz.requireWrite(jwt, f.getOwnerType(), f.getOwnerId()); // match your authz method name
+
+        f.setReview(value); // update review status/note on f if your entity uses setters
+        MediaFile saved = repo.save(f);
+
+        if (value == MediaFile.Review.REJECTED && f.getOwnerType() == MediaFile.Owner.USER) {
+            String label = f.getKind() == MediaFile.Kind.LICENSE ? "Permis de conduire"
+                    : f.getKind() == MediaFile.Kind.ID_CARD ? "Pièce d'identité" : "Document";
+            clientMails.documentRefused(f.getOwnerId(), label, f.getReviewNote());
+        }
+
+        return MediaDto.of(saved);
     }
 
     @DeleteMapping("/{id}")

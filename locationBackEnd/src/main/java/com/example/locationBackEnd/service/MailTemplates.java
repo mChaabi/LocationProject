@@ -20,7 +20,11 @@ public final class MailTemplates {
     public enum Kind {
         RESERVATION("banner-reservation", "#6366f1", "#eef2ff", "Vérifier le permis", "Accepter la réservation", "Prévenir le client"),
         DOCUMENT("banner-document", "#d97706", "#fef3c7", "Ouvrir le document", "Valider ou refuser", "Informer le client"),
-        STATE("banner-state", "#059669", "#d1fae5", "Consulter le constat", "Archiver la confirmation", "Remettre les clés");
+        STATE("banner-state", "#059669", "#d1fae5", "Consulter le constat", "Archiver la confirmation", "Remettre les clés"),
+        CONFIRMED("banner-confirmed", "#059669", "#d1fae5", "Présentez-vous à l’agence", "Apportez permis et pièce d’identité", "Bonne route !"),
+        REMINDER("banner-reminder", "#2563eb", "#dbeafe", "Préparez vos documents", "Soyez à l’heure au rendez-vous", "Bonne route !"),
+        ACTION("banner-action", "#d97706", "#fef3c7", "Ouvrez votre espace", "Renvoyez le document", "Nous validons aussitôt"),
+        CANCELLED("banner-cancelled", "#dc2626", "#fee2e2", "Consultez le détail", "Choisissez une autre date", "Contactez-nous si besoin");
         public final String banner, accent, tint;
         public final String[] steps;
         Kind(String banner, String accent, String tint, String... steps) {

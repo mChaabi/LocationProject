@@ -9,11 +9,12 @@ import { User } from '../../../models/user';
 import { MediaItem } from '../../../models/media';
 import { environment } from '../../../../environments/environment.development';
 import { whatsappLink } from '../../../shared/whatsapp';
+import { WhatsappBarComponent } from '../../../shared/whatsapp-bar';
 
 
 @Component({
   selector: 'app-reservation-file', standalone: true,
-  imports: [ClientDocsComponent, ContractSignComponent, InspectionEditorComponent],
+  imports: [ClientDocsComponent, ContractSignComponent, InspectionEditorComponent, WhatsappBarComponent],
   template: `
     @let r = reservation();
     <div class="drawer-overlay" (click)="closed.emit()">
@@ -23,6 +24,7 @@ import { whatsappLink } from '../../../shared/whatsapp';
           <span [class]="'st ' + status()">{{ statusLabel() }}</span>
           <button class="x" (click)="closed.emit()" aria-label="Fermer">✕</button>
         </header>
+        <app-whatsapp-bar [reservation]="reservation()" [client]="client()" [agency]="agency()" [stateLink]="stateLink()" />
 
         <nav class="tabs">
           @for (t of tabs; track t.key) { <button [class.on]="tab() === t.key" (click)="tab.set(t.key)">{{ t.label }}</button> }
@@ -113,6 +115,7 @@ export class ReservationFileComponent implements OnInit {
   reservation = input.required<any>();
   closed = output<void>();
   changed = output<void>();
+  agency = this.agencySvc.agency;
 
   client = signal<User | null>(null);
   docs = signal<MediaItem[]>([]);

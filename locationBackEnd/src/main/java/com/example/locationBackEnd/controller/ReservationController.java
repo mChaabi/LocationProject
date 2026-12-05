@@ -2,6 +2,7 @@ package com.example.locationBackEnd.controller;
 import com.example.locationBackEnd.dto.ReservationRequest;
 import com.example.locationBackEnd.dto.ReservationResponse;
 import com.example.locationBackEnd.security.Authz;
+import com.example.locationBackEnd.service.ClientMailService;
 import com.example.locationBackEnd.service.PricingService;
 import com.example.locationBackEnd.service.ReservationService;
 
@@ -23,6 +24,7 @@ import java.util.Map;
 public class ReservationController {
     private final ReservationService reservationService;
     private final PricingService pricingService;
+    private final ClientMailService clientMails;
 
     @PostMapping("/create")
     public ResponseEntity<Map<String, Object>> create(@Valid @RequestBody ReservationRequest req, @AuthenticationPrincipal Jwt jwt) {
@@ -63,14 +65,20 @@ public class ReservationController {
     }
 
     @PutMapping("/{id}/status")
-    public ReservationResponse status(@PathVariable Long id, @RequestParam String value) { return reservationService.updateStatus(id, value); }
+    public ReservationResponse status(@PathVariable Long id, @RequestParam String value) {
+        ReservationResponse res = reservationService.updateStatus(id, value);
+        if ("confirmee".equals(value)) clientMails.reservation(id, ClientMailService.Type.ACCEPTED);
+        else if ("annulee".equals(value)) clientMails.reservation(id, ClientMailService.Type.CANCELLED);
+        return res;
+    }
 
     @PutMapping("/{id}/cancel")
     public ReservationResponse cancel(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         Authz.requireLogin(jwt);
-        return reservationService.cancel(id, jwt.getSubject());
+        ReservationResponse res = reservationService.cancel(id, jwt.getSubject());
+        clientMails.reservation(id, ClientMailService.Type.CANCELLED);
+        return res;
     }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) { reservationService.delete(id); return ResponseEntity.noContent().build(); }
 }

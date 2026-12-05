@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -14,6 +14,22 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
   </head>
   <body>
+    <script>
+      if (/^(192\.168|10\.)/.test(location.hostname)) {
+        window.addEventListener('error', function (e) {
+          document.body.insertAdjacentHTML(
+            'beforeend',
+            '<pre style="position:fixed;z-index:99999;left:0;right:0;bottom:0;margin:0;padding:12px;max-height:50%;overflow:auto;background:#7f1d1d;color:#fff;font:12px monospace;white-space:pre-wrap">' +
+              e.message +
+              ' @ ' +
+              (e.filename || '') +
+              ':' +
+              e.lineno +
+              '</pre>'
+          );
+        });
+      }
+    </script>
     <app-root></app-root>
   </body>
 </html>
