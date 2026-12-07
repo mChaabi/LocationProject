@@ -14,6 +14,7 @@ import { AdminAgencyComponent } from './admin-agency';
 import { AdminCarsComponent } from './admin-cars';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { AdminCarSheetsComponent } from './admin-car-sheets';
 
 @Component({
   selector: 'app-admin',
@@ -25,6 +26,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
     ReservationFileComponent,
     AdminAgencyComponent,
     AdminCarsComponent,
+    AdminCarSheetsComponent
   ],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
@@ -51,20 +53,23 @@ export class AdminComponent implements OnInit {
   maxRate = computed(() => this.pricing.rules()?.maxRate ?? 30);
   promoError = signal('');
 
-  tab = signal<'dashboard' | 'agency' | 'cars' | 'reservations' | 'clients' | 'options' | 'promos'>(
-    'dashboard',
-  );
+  tab = signal<
+    'dashboard' | 'agency' | 'cars' | 'fiches' | 'reservations' | 'clients' | 'options' | 'promos'
+  >('dashboard');
   file = signal<any>(null);
   mediaCar = signal<Car | null>(null);
 
   private optService = inject(OptionService);
   options = this.optService.options;
-  optForm = inject(FormBuilder).nonNullable.group({
-    icon: '✨',
-    name: ['', Validators.required],
-    description: '',
-    price: [5, Validators.min(0.5)],
-  });
+  optForm = this.fb.nonNullable.group({
+  icon: '✨',
+  name: ['', Validators.required],
+  description: '',
+  price: [5, Validators.min(0.5)],
+  category: 'EXTRA',
+  franchise: [null as number | null],
+  recommended: false,
+});
 
   // in ngOnInit: this.optService.load();
   addOption() {
@@ -165,6 +170,8 @@ export class AdminComponent implements OnInit {
   removePromo(p: Promo) {
     if (confirm(`Supprimer le code ${p.code} ?`)) this.pricing.removePromo(p.id!).subscribe();
   }
+
+
 
   addRule() {
     this.pricing

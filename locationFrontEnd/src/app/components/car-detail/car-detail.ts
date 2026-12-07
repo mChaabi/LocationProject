@@ -4,10 +4,11 @@ import { Car } from '../../models/car';
 import { CarService } from '../../services/car-service';
 import { MediaService } from '../../services/media-service';
 import { OptionService } from '../../services/option';
+import { CarInfoComponent } from '../car-info/car-info';
 
 
 @Component({
-  selector: 'app-car-detail', standalone: true, imports: [RouterLink],
+  selector: 'app-car-detail', standalone: true, imports: [RouterLink, CarInfoComponent],
   templateUrl: './car-detail.html', styleUrl: './car-detail.css'
 })
 export class CarDetailComponent implements OnInit {

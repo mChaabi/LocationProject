@@ -21,4 +21,9 @@ public class ExtraOption {
     String description;
     @Positive
     private double price;   // € per day
+    private String category;          // EXTRA (default) or INSURANCE
+    private Double franchise;         // INSURANCE only
+    private boolean recommended;      // highlighted card
+
+    public String getCategory() { return category == null ? "EXTRA" : category; }
 }

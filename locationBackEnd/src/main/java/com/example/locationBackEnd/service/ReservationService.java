@@ -3,12 +3,10 @@ package com.example.locationBackEnd.service;
 // Correction des imports vers ton package réel
 import com.example.locationBackEnd.dto.ReservationRequest;
 import com.example.locationBackEnd.dto.ReservationResponse;
-import com.example.locationBackEnd.entity.Car;
-import com.example.locationBackEnd.entity.ExtraOption;
-import com.example.locationBackEnd.entity.Inspection;
+import com.example.locationBackEnd.entity.*;
 import com.example.locationBackEnd.mapper.ReservationMapper;
-import com.example.locationBackEnd.entity.Reservation; // Changé de .model à .entity
 import com.example.locationBackEnd.repository.CarRepository;
+import com.example.locationBackEnd.repository.CarSheetRepository;
 import com.example.locationBackEnd.repository.ExtraOptionRepository;
 import com.example.locationBackEnd.repository.ReservationRepository;
 
@@ -32,18 +30,48 @@ public class ReservationService {
     private final ExtraOptionRepository extraRepository;
     private final PricingService pricingService;
     private final InspectionService inspections;
+    private final CarSheetRepository sheets;
 
     @Transactional
     public ReservationResponse create(ReservationRequest req) {
         Car car = carRepository.findById(req.carId())
                 .orElseThrow(() -> new EntityNotFoundException("Voiture introuvable"));
-        if (!car.isDisponible() || reservationRepository.existsOverlap(car.getId(), req.dateDebut(), req.dateFin()))
-            throw new IllegalArgumentException("Voiture non disponible pour ces dates");
 
-        PricingService.Quote q = pricingService.quote(req.carId(), req.userId(),
-                req.dateDebut(), req.dateFin(), req.optionIds(), req.promoCode());
-        if (!List.of("NONE", "OK").contains(q.promoStatus()))
+        if (!car.isDisponible() || reservationRepository.existsOverlap(car.getId(), req.dateDebut(), req.dateFin())) {
+            throw new IllegalArgumentException("Voiture non disponible pour ces dates");
+        }
+
+        List<ExtraOption> options = (req.optionIds() == null || req.optionIds().isEmpty())
+                ? List.of()
+                : extraRepository.findAllById(req.optionIds());
+
+        // Adjust o.getCategory() / "INSURANCE" if ExtraOption uses a different field/enum (e.g. getType() or OptionType.INSURANCE)
+        long insuranceCount = options.stream()
+                .filter(o -> "INSURANCE".equalsIgnoreCase(o.getCategory()))
+                .count();
+        if (insuranceCount > 1) {
+            throw new IllegalArgumentException("Une seule assurance peut être choisie.");
+        }
+
+        // After the availability check: never rent a car whose insurance ends before the rental does
+        sheets.findById(car.getId())
+                .map(CarSheet::getAssuranceExpire)
+                .filter(d -> d.isBefore(req.dateFin()))
+                .ifPresent(d -> {
+                    throw new IllegalArgumentException("Cette voiture n’est pas réservable sur cette période (assurance à renouveler).");
+                });
+
+        PricingService.Quote q = pricingService.quote(
+                req.carId(),
+                req.userId(),
+                req.dateDebut(),
+                req.dateFin(),
+                req.optionIds(),
+                req.promoCode()
+        );
+        if (!List.of("NONE", "OK").contains(q.promoStatus())) {
             throw new IllegalArgumentException("Code promo invalide ou expiré");
+        }
 
         Reservation r = reservationMapper.toEntity(req);
         r.setPrixTotal(q.total());
@@ -53,6 +81,7 @@ public class ReservationService {
             pricingService.consumePromo(q.promoCode());
             r.setPromoCode(q.promoCode());
         }
+
         return toResp(reservationRepository.save(r));
     }
 

@@ -41,6 +41,45 @@
 } } @else {
 <div class="cols">
   <div class="main">
+    @if (insurances().length) {
+    <section class="block">
+      <h3><span>1</span> Assurance <small>votre niveau de protection</small></h3>
+      <div class="ins-grid">
+        <button
+          type="button"
+          class="ins"
+          [class.on]="chosenInsurance() === null"
+          (click)="pickInsurance(null, $event)"
+        >
+          <span class="radio"></span><span class="ico">🛡️</span><b>Assurance de base</b>
+          <small>Incluse dans votre location.</small>
+          <span class="fr"
+            >Franchise <b>{{ fr(baseFranchise()) }}</b></span
+          >
+          <span class="price">Incluse</span>
+        </button>
+        @for (o of insurances(); track o.id; let i = $index) {
+        <button
+          type="button"
+          class="ins"
+          [class.on]="chosenInsurance() === o.id"
+          [style.--i]="i + 1"
+          (click)="pickInsurance(o, $event)"
+        >
+          @if (isRecommended(o)) { <em class="ribbon">Recommandé</em> }<span class="radio"></span
+          ><span class="ico">{{ o.icon }}</span
+          ><b>{{ o.name }}</b>
+          <small>{{ o.description }}</small>
+          <span class="fr">Franchise <b>{{ fr(franchiseOf(o)) }}</b></span>
+          <span class="price">+{{ o.price }}€ <i>/jour</i></span>
+        </button>
+        }
+      </div>
+      <p class="hint">
+        La franchise est le montant maximum qui reste à votre charge en cas de dommage.
+      </p>
+    </section>
+    }
     <section class="block">
       <h3>
         <span>1</span> Options <small>{{ store.extras().length }} sélectionnée(s)</small>

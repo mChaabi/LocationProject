@@ -32,6 +32,7 @@
               <div><span>📅</span><b>{{ c.annee }}</b><i>Année</i></div>
               <div><span>🛡️</span><b>Incluse</b><i>Assurance</i></div>
             </div>
+            <app-car-info [carId]="query.carId" />
             <h3>Options disponibles</h3>
             <div class="chips">
               @for (o of options(); track o.id) { <span>{{ o.icon }} {{ o.name }} · +{{ o.price }}€/j</span> }
