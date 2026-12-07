@@ -1,6 +1,7 @@
 package com.example.locationBackEnd.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record UserResponseDTO(
         Long id,
@@ -9,5 +10,6 @@ public record UserResponseDTO(
         String email,
         String telephone,
         String role,
-        LocalDateTime dateInscription
+        LocalDateTime dateInscription,
+        List<String>permissions
 ) {}

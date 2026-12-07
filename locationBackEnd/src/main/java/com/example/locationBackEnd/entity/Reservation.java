@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "reservations")
@@ -32,6 +33,8 @@ public class Reservation {
     @NotNull(message = "La date de fin est obligatoire")
     @Future(message = "La date de fin doit être dans le futur")
     private LocalDate dateFin;
+
+    private LocalDateTime returnedAt;
 
     @NotBlank(message = "Le statut est obligatoire")
     @Pattern(regexp = "en_attente|confirmee|annulee",

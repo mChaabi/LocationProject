@@ -3,10 +3,7 @@ package com.example.locationBackEnd.controller;
 import com.example.locationBackEnd.entity.AgencySettings;
 import com.example.locationBackEnd.entity.MediaFile;
 import com.example.locationBackEnd.repository.MediaFileRepository;
-import com.example.locationBackEnd.service.AgencyService;
-import com.example.locationBackEnd.service.AsyncMailer;
-import com.example.locationBackEnd.service.FileStorageService;
-import com.example.locationBackEnd.service.NotificationService;
+import com.example.locationBackEnd.service.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -29,6 +26,7 @@ public class SystemController {
     private final MediaFileRepository media;
     private final AgencyService agency;
     private final AsyncMailer mailer;
+    private final AlertJob alertJob;
     private final NotificationService notifications;
     @Value("${spring.mail.username:}") private String mailUser;
     @Value("${app.public-base-url:http://localhost:8080}") private String baseUrl;
@@ -81,6 +79,9 @@ public class SystemController {
         media.deleteAll(lost);                       // the file is already gone: only the record is removed
         return Map.of("removed", lost.size());
     }
+
+    @PostMapping("/run-alerts")
+    public Map<String, Object> runAlerts() { alertJob.run(); return Map.of("ok", true); }
 
     @PostMapping("/test-email")
     public Map<String, Object> test() {

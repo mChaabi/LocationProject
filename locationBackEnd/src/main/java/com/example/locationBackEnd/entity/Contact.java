@@ -41,6 +41,15 @@ public class Contact {
     // Initialisation automatique de la date avant la sauvegarde
     @PrePersist
     protected void onCreate() {
+        if (this.statut == null) this.statut = Status.NEW;
         this.dateEnvoi = LocalDateTime.now();
     }
+
+    public enum Status { NEW, READ, REPLIED }
+
+    @Size(max = 30) private String telephone;
+    @Enumerated(EnumType.STRING) private Status statut;
+    private LocalDateTime lueLe;
+
+    public Status getStatut() { return statut == null ? Status.NEW : statut; }     // old rows count as unread
 }

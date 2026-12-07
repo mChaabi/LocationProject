@@ -97,3 +97,8 @@ button:active:not(:disabled), .btn:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+/* the navbar and its dropdowns are always above the page */
+app-navbar { display: block; position: relative; z-index: 2000; }
+
+/* page transition without keeping a stacking layer after it ends (no "both") */
+main > router-outlet + * { display: block; animation: pageIn .5s var(--ease) backwards; }

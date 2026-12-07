@@ -15,8 +15,10 @@ public class ContactMapper {
         return Contact.builder()
                 .nomComplet(dto.nomComplet())
                 .email(dto.email())
+                .telephone(dto.telephone())
                 .sujet(dto.sujet())
                 .message(dto.message())
+
                 // La dateEnvoi sera gérée par le @PrePersist de l'entité
                 .build();
     }

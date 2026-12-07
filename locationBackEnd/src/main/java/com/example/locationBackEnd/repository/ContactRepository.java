@@ -13,4 +13,5 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
 
     // Trouver les messages par sujet pour filtrer les demandes
     List<Contact> findBySujetContainingIgnoreCase(String sujet);
+    List<Contact> findAllByOrderByDateEnvoiDesc();
 }

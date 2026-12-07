@@ -37,9 +37,18 @@ public class DataSeeder implements CommandLineRunner {
                     car("Tesla", "Model 3", "automatique", "Blanc", 2024, 110, "")));
         }
 
-        if (!users.existsByEmail("admin@autodrive.com")) {
-            users.save(User.builder().nom("Admin").prenom("Agence").email("admin@autodrive.com")
-                    .password(encoder.encode("admin123")).telephone("0600000000").role("admin").build());
+        String targetEmail = (adminEmail != null && !adminEmail.isBlank()) ? adminEmail : "admin@autodrive.com";
+        String targetPassword = (adminPassword != null && !adminPassword.isBlank()) ? adminPassword : "admin123";
+
+        if (!users.existsByEmail(targetEmail)) {
+            users.save(User.builder()
+                    .nom("Admin")
+                    .prenom("Agence")
+                    .email(targetEmail)
+                    .password(encoder.encode(targetPassword))
+                    .telephone("0600000000")
+                    .role("admin")
+                    .build());
         }
         if (extras.count() == 0) {
             option("📍", "GPS", "Navigation guidée, sans utiliser vos données mobiles.", 5);

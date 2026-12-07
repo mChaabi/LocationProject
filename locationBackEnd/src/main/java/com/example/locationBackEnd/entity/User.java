@@ -8,6 +8,8 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -38,9 +40,10 @@ public class User {
     @NotBlank(message = "Le téléphone est obligatoire")
     private String telephone;
 
-    @NotBlank(message = "Le rôle est obligatoire")
-    @Pattern(regexp = "admin|client", message = "Le rôle doit être admin ou client")
+    @Pattern(regexp = "admin|client|staff", message = "Le rôle doit être admin, client ou staff")
     private String role;
+
+    @Column(columnDefinition = "TEXT") private String permissions;
 
     private String adresse;
     private String numeroPermis;
@@ -51,5 +54,9 @@ public class User {
     @PrePersist
     protected void onCreate() {
         this.dateInscription = LocalDateTime.now();
+    }
+
+    public List<String> permissionList() {
+        return permissions == null || permissions.isBlank() ? List.of() : Arrays.asList(permissions.split(","));
     }
 }

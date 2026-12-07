@@ -12,6 +12,7 @@ public record ContactRequestDTO(
         @NotBlank(message = "L'email est obligatoire") // Ajoutez ceci
         @Email(message = "Format d'email invalide")
         String email,
+        @Size(max = 30) String telephone,
 
         @NotBlank(message = "Le sujet est obligatoire")
         String sujet,

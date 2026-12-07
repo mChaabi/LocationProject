@@ -35,7 +35,8 @@ public class UserMapper {
                 entity.getEmail(),
                 entity.getTelephone(),
                 entity.getRole(),
-                entity.getDateInscription()
+                entity.getDateInscription(),
+                entity.permissionList()
         );
     }
 }

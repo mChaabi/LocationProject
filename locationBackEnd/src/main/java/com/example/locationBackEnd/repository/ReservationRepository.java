@@ -2,6 +2,7 @@ package com.example.locationBackEnd.repository;
 import com.example.locationBackEnd.entity.Reservation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -24,4 +25,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     Optional<Reservation> findByInspectionToken(String token);
 
     List<Reservation> findByStatutAndDateDebut(String statut, LocalDate dateDebut);
+    List<Reservation> findByStatut(String statut);
+
+    @Query("select count(r) > 0 from Reservation r where r.carId = :carId and r.id <> :id and r.statut <> 'annulee' and r.dateDebut < :end and r.dateFin > :start")
+    boolean overlapsOther(@Param("carId") String carId, @Param("id") Long id, @Param("start") LocalDate start, @Param("end") LocalDate end);
 }

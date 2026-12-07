@@ -46,7 +46,7 @@ public class TokenService {
         Instant now = Instant.now();
         String access = sign(JwtClaimsSet.builder().issuer("autodrive").issuedAt(now)
                 .expiresAt(now.plus(accessMinutes, ChronoUnit.MINUTES)).subject(String.valueOf(u.getId()))
-                .claim("role", u.getRole().toUpperCase()).claim("email", u.getEmail()).build());
+                .claim("role", u.getRole().toUpperCase()).claim("email", u.getEmail()).claim("perms", u.permissionList()).build());
 
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);

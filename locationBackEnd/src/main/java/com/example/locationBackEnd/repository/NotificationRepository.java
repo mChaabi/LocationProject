@@ -18,4 +18,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Transactional
     @Query("update Notification n set n.readAt = :now where n.readAt is null")
     void markAllRead(@Param("now") LocalDateTime now);
+
+    boolean existsByTypeAndTitleAndCreatedAtAfter(String type, String title, LocalDateTime after);
 }
