@@ -89,6 +89,12 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "lan": {
+              "optimization": true,
+              "sourceMap": false,
+              "extractLicenses": false,
+              "outputHashing": "all"
+            },
             "production": {
               "buildTarget": "locationFrontEnd:build:production"
             },

@@ -2,6 +2,8 @@
   "name": "location-front-end",
   "version": "0.0.0",
   "scripts": {
+    "build:lan": "ng build --configuration lan",
+    "serve:lan": "npx serve -s dist/locationFrontEnd/browser -l 4200",
     "build:mobile": "ng build --configuration mobile",
     "cap:sync": "npm run build:mobile && npx cap sync",
     "android": "npm run cap:sync && npx cap open android",

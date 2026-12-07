@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, switchMap, tap, throwError } from 'rxjs';
+import { catchError, switchMap, tap, throwError, timeout, TimeoutError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../services/auth-service';
 import { ToastService } from '../services/toast-service';
@@ -23,6 +23,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     })
   );
 };
+
+
+export const timeoutInterceptor: HttpInterceptorFn = (req, next) =>
+  next(req).pipe(
+    timeout({ first: 15_000 }),                       // uploads: only the start is limited
+    catchError(e => e instanceof TimeoutError
+      ? throwError(() => new HttpErrorResponse({ url: req.url, status: 0, statusText: 'Timeout' }))
+      : throwError(() => e))
+  );
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(ToastService);

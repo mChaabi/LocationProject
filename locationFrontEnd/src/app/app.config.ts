@@ -2,7 +2,7 @@ import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalE
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
-import { authInterceptor, errorInterceptor } from './core/http';
+import { authInterceptor, errorInterceptor, timeoutInterceptor } from './core/http';
 import { AuthService } from './services/auth-service';
 import { initNative } from './core/native';
 
@@ -11,7 +11,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
     provideAppInitializer(() => { void initNative(); }),
-    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor, timeoutInterceptor])),
     provideAppInitializer(() => inject(AuthService).restore())
   ]
 };

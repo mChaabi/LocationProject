@@ -15,18 +15,33 @@
   </head>
   <body>
     <script>
-      if (/^(192\.168|10\.)/.test(location.hostname)) {
+      // Dev helper for phone tests (local IPs only): prints JavaScript errors on screen
+      if (/^(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))\./.test(location.hostname)) {
+        var report = function (msg) {
+          var pre =
+            document.getElementById('dev-err') ||
+            document.body.appendChild(
+              Object.assign(document.createElement('pre'), {
+                id: 'dev-err',
+                onclick: function () {
+                  this.remove();
+                },
+              })
+            );
+          pre.style.cssText =
+            'position:fixed;z-index:99999;left:0;right:0;bottom:0;margin:0;padding:10px 12px;max-height:35%;overflow:auto;background:#7f1d1d;color:#fff;font:11px monospace;white-space:pre-wrap';
+          pre.textContent = msg.slice(0, 600) + '\n(touchez pour fermer)';
+        };
         window.addEventListener('error', function (e) {
-          document.body.insertAdjacentHTML(
-            'beforeend',
-            '<pre style="position:fixed;z-index:99999;left:0;right:0;bottom:0;margin:0;padding:12px;max-height:50%;overflow:auto;background:#7f1d1d;color:#fff;font:12px monospace;white-space:pre-wrap">' +
-              e.message +
-              ' @ ' +
-              (e.filename || '') +
-              ':' +
-              e.lineno +
-              '</pre>'
+          var x = e.error;
+          report(
+            x instanceof Error
+              ? x.message + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno
+              : JSON.stringify(x || e.message, ['status', 'statusText', 'url', 'message'])
           );
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          report('Promise : ' + ((e.reason && e.reason.message) || JSON.stringify(e.reason)));
         });
       }
     </script>

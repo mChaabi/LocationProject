@@ -36,26 +36,26 @@ interface Job {
     </label>
 
     @for (j of queue(); track j.id) {
-      <div class="job" [class.err]="j.status === 'error'" [class.ok]="j.status === 'done'">
-        @if (j.preview) {
-          <img [src]="j.preview" alt="" />
-        } @else {
-          <span class="file">📄</span>
-        }
-        <div class="grow">
-          <span class="n">{{ j.name }}</span>
-          <div class="bar"><i [style.width.%]="j.progress"></i></div>
-          @if (j.error) {
-            <small>{{ j.error }}</small>
-          }
-        </div>
-        <span class="state">{{
-          j.status === 'done' ? '✓' : j.status === 'error' ? '✕' : j.progress + '%'
-        }}</span>
-        @if (j.status === 'error') {
-          <button type="button" (click)="remove(j.id)">Fermer</button>
+    <div class="job" [class.err]="j.status === 'error'" [class.ok]="j.status === 'done'">
+      @if (j.preview) {
+      <img [src]="j.preview" alt="" />
+      } @else {
+      <span class="file">📄</span>
+      }
+      <div class="grow">
+        <span class="n">{{ j.name }}</span>
+        <div class="bar"><i [style.width.%]="j.progress"></i></div>
+        @if (j.error) {
+        <small>{{ j.error }}</small>
         }
       </div>
+      <span class="state">{{
+        j.status === 'done' ? '✓' : j.status === 'error' ? '✕' : j.progress + '%'
+      }}</span>
+      @if (j.status === 'error') {
+      <button type="button" (click)="remove(j.id)">Fermer</button>
+      }
+    </div>
     }`,
   styles: [
     `
@@ -197,19 +197,20 @@ export class UploaderComponent {
     this.queue.update((q) => q.filter((x) => x.id !== id));
   }
 
-  private send(file: File) {
+  private async send(original: File) {
     const job: Job = {
       id: ++this.seq,
-      name: file.name,
+      name: original.name,
       progress: 0,
       status: 'uploading',
-      preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined,
+      preview: original.type.startsWith('image/') ? URL.createObjectURL(original) : undefined,
     };
     this.queue.update((q) => [...q, job]);
     const patch = (p: Partial<Job>) =>
       this.queue.update((q) => q.map((j) => (j.id === job.id ? { ...j, ...p } : j)));
 
-    const max = file.type.startsWith('video/') ? 250 : 10;
+    const file = await this.shrink(original);
+    const max = file.type.startsWith('video/') ? 100 : 10;
     if (file.size > max * 1024 * 1024) {
       patch({ status: 'error', error: `Fichier trop volumineux (max ${max} Mo)` });
       return;
@@ -225,11 +226,41 @@ export class UploaderComponent {
           setTimeout(() => this.remove(job.id), 1600);
         }
       },
-      error: (err) =>
-        patch({
-          status: 'error',
-          error: typeof err.error === 'string' ? err.error : 'Échec de l’envoi',
-        }),
+      error: (err) => patch({ status: 'error', error: this.explain(err) }),
     });
+  }
+
+  /** Phone photos: 1800 px, JPEG 82 % (createImageBitmap applies the photo's rotation) */
+  private async shrink(file: File): Promise<File> {
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.size < 1_200_000)
+      return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k);
+      c.height = Math.round(bmp.height * k);
+      c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob: Blob | null = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.82));
+      return blob && blob.size < file.size
+        ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
+        : file;
+    } catch {
+      return file;
+    }
+  }
+
+  private explain(e: any): string {
+    if (e.status === 0) return 'Serveur injoignable (réseau ou pare-feu)';
+    const body = typeof e.error === 'string' ? e.error : e.error?.message ?? e.error?.error ?? '';
+    const label: Record<number, string> = {
+      400: 'Requête invalide',
+      401: 'Session expirée : reconnectez-vous',
+      403: 'Accès refusé',
+      413: 'Fichier trop volumineux pour le serveur',
+      415: 'Type de fichier refusé',
+      500: 'Erreur du serveur',
+    };
+    return `${label[e.status] ?? 'Échec de l’envoi'} (${e.status})${body ? ' : ' + body : ''}`;
   }
 }
