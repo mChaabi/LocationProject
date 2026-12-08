@@ -6,10 +6,12 @@ import { DocViewerComponent } from './shared/doc-viewer';
 import { ToastHostComponent } from './shared/toast-host';
 import { BottomNavComponent } from './shared/bottom-nav';
 import { ServerBannerComponent } from './shared/server-banner';
+import { IntroComponent } from './shared/intro';
+import { ScrollProgressComponent } from './shared/scroll-progress';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavbarComponent, FooterComponent, DocViewerComponent, ToastHostComponent, BottomNavComponent, ServerBannerComponent],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, DocViewerComponent, ToastHostComponent, BottomNavComponent, ServerBannerComponent, IntroComponent, ScrollProgressComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

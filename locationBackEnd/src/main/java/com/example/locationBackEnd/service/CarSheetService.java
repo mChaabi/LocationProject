@@ -27,7 +27,7 @@ public class CarSheetService {
                       String description, List<String> equipements, String typeAssurance, Double franchise) {}
 
     public record Full(String carburant, @Min(1) @Max(99) Integer places, @Min(1) @Max(9) Integer portes, @Min(0) @Max(20) Integer bagages,
-                       @Min(1) @Max(2000) Integer puissance, @Min(0) @Max(5000) Integer kmInclus, @Size(max = 2000) String description,
+                       @Min(1) @Max(2000) Integer puissance, @Min(0) @Max(100000) Integer kmInclus, @Size(max = 2000) String description,
                        List<String> equipements, @Size(max = 60) String typeAssurance, @PositiveOrZero Double franchise,
                        @Size(max = 80) String assureur, @Size(max = 60) String numeroPolice,
                        LocalDate assuranceExpire, LocalDate controleExpire) {}

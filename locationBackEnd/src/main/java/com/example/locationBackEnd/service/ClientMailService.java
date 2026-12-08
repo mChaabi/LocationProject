@@ -29,6 +29,7 @@ public class ClientMailService {
     private final AgencyService agency;
     private final AsyncMailer mailer;
     private final NotificationService notifications;
+    private final ContractService contracts;
     @Value("${app.public-web-url:http://localhost:4200}") private String webUrl;
 
     @Async
@@ -86,6 +87,29 @@ public class ClientMailService {
     public void remindTomorrow() {
         reservations.findByStatutAndDateDebut("confirmee", LocalDate.now().plusDays(1))
                 .forEach(r -> reservation(r.getId(), Type.REMINDER));
+    }
+
+    @Async
+    public void contract(Long reservationId) {
+        try {
+            Reservation r = reservations.findById(reservationId).orElse(null);
+            if (r == null) return;
+            User u = users.findById(Long.valueOf(r.getUserId())).orElse(null);
+            if (u == null || skip(u.getEmail())) return;
+            Car c = cars.findById(r.getCarId()).orElse(null);
+            String car = c == null ? "votre véhicule" : c.getMarque() + " " + c.getModele();
+            AgencySettings a = agency.settings();
+            byte[] pdf = contracts.pdfFor(reservationId);            // if it returns another type, use its bytes
+            MailTemplates.Content content = new MailTemplates.Content(MailTemplates.Kind.CONFIRMED, "Votre contrat de location est prêt", "Contrat de location",
+                    "Votre contrat, " + u.getPrenom(),
+                    "Bonjour " + u.getPrenom() + ", vous trouverez ci-joint votre contrat de location signé. Conservez-le : il vous sera demandé à la remise des clés.",
+                    List.of(new MailTemplates.Fact("Voiture", car), new MailTemplates.Fact("Réservation", "n°" + reservationId),
+                            new MailTemplates.Fact("Période", r.getDateDebut() + " → " + r.getDateFin()),
+                            new MailTemplates.Fact("Total", r.getPrixTotal() == null ? "-" : String.format("%.2f €", r.getPrixTotal()))),
+                    "Voir ma réservation", webUrl + "/mes-reservations", "Le contrat PDF est joint à ce message.", a.getName(), a.getAddress());
+            mailer.send(u.getEmail(), "📄 Votre contrat de location n°" + reservationId, MailTemplates.render(content),
+                    notifications.inline(content.kind()), pdf, "contrat-" + reservationId + ".pdf");
+        } catch (Exception e) { log.warn("Contrat non envoyé : {}", e.getMessage()); }
     }
 
     private boolean skip(String email) { return email == null || email.isBlank() || email.endsWith(".invalid"); }

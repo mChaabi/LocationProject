@@ -31,4 +31,8 @@ export class CarService {
   remove(id: string) { return this.http.delete(`${this.apiUrl}/delete/${id}`).pipe(tap(() => this.getAllCars())); }
 
   private clean(c: any) { return { ...c, imageUrL: toRelative(c.imageUrL) }; }
+
+  availability(id: string) {
+  return this.http.get<{ booked: { start: string; end: string }[]; insuranceUntil: string | null; today: string }>(`${this.apiUrl}/${id}/availability`);
+}
 }

@@ -1,5 +1,5 @@
 .nav {
-  background: rgba(11, 18, 32, 0.95);
+  view-transition-name: site-nav;
 }
 .nav.scrolled {
   background: #0b1220;
@@ -48,9 +48,7 @@
   border-radius: 10px;
   color: #cbd5e1;
   font: 500 0.95rem 'Inter';
-  transition:
-    color 0.3s,
-    background 0.3s;
+  transition: color 0.3s, background 0.3s;
 }
 .lnk:hover {
   color: #fff;
@@ -99,9 +97,7 @@
   color: #fff;
   font: 600 0.92rem 'Inter';
   background: linear-gradient(135deg, var(--primary), var(--primary-2));
-  transition:
-    transform 0.3s var(--ease),
-    box-shadow 0.3s;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s;
 }
 .cta::before {
   content: '';
@@ -133,9 +129,7 @@
   color: #fff;
   cursor: pointer;
   font: 600 0.9rem 'Inter';
-  transition:
-    background 0.3s,
-    border-color 0.3s;
+  transition: background 0.3s, border-color 0.3s;
 }
 .avatar-btn:hover {
   background: rgba(255, 255, 255, 0.12);
@@ -199,9 +193,7 @@
   cursor: pointer;
   font: 500 0.92rem 'Inter';
   color: var(--ink);
-  transition:
-    background 0.25s,
-    transform 0.3s var(--ease);
+  transition: background 0.25s, transform 0.3s var(--ease);
 }
 .mi:hover {
   background: #eef2ff;
@@ -231,9 +223,7 @@
   height: 2.5px;
   border-radius: 2px;
   background: #fff;
-  transition:
-    transform 0.4s var(--ease),
-    opacity 0.3s;
+  transition: transform 0.4s var(--ease), opacity 0.3s;
 }
 .burger.open span:nth-child(1) {
   transform: translateY(7.5px) rotate(45deg);
@@ -288,10 +278,7 @@
   font: 500 1.05rem 'Inter';
   opacity: 0;
   transform: translateX(28px);
-  transition:
-    opacity 0.5s var(--ease),
-    transform 0.5s var(--ease),
-    background 0.3s;
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), background 0.3s;
   transition-delay: calc(var(--i, 0) * 60ms + 150ms);
 }
 .open .panel a,
@@ -322,3 +309,10 @@
     gap: 12px;
   }
 }
+
+.reserve { position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:99px; color:#fff; font:700 .9rem 'Inter'; white-space:nowrap;
+  background:linear-gradient(135deg,#6366f1,#a855f7); box-shadow:0 8px 22px rgba(99,102,241,.45); animation:glow 3.2s ease-in-out infinite; }
+.reserve::before { content:'🚗'; transition:transform .5s var(--ease); } .reserve:hover::before { transform:translateX(5px) rotate(-8deg); }
+.reserve::after { content:''; position:absolute; inset:0; transform:translateX(-120%); background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4),transparent 70%); transition:transform .7s var(--ease); }
+.reserve:hover::after { transform:translateX(120%); } .reserve.big { justify-content:center; margin-top:14px; padding:14px; font-size:1rem; }
+@keyframes glow { 50% { box-shadow:0 8px 34px rgba(168,85,247,.7); } }

@@ -5,13 +5,14 @@ import { Car } from '../../models/car';
 import { CarService } from '../../services/car-service';
 import { RevealDirective } from '../../shared/reveal';
 import { BookingStore, iso } from './booking-store';
+import { RangeCalendarComponent } from '../../shared/range-calendar';
 
 type Vm = { state: 'idle' | 'loading' | 'ready' | 'error'; cars: Car[] };
 
 @Component({
   selector: 'app-step-car',
   standalone: true,
-  imports: [RevealDirective],
+  imports: [RevealDirective, RangeCalendarComponent],
   template: ` <header class="step-head">
       <span class="kicker">Étape 2</span>
       <h1>Choisissez votre <em>voiture disponible</em></h1>
@@ -34,32 +35,7 @@ type Vm = { state: 'idle' | 'loading' | 'ready' | 'error'; cars: Car[] };
         <p class="err">{{ error() }}</p>
       }
     } @else {
-      <div class="dates">
-        <label
-          >Départ<input
-            type="date"
-            [min]="today"
-            [value]="store.debut()"
-            (change)="setDebut($any($event.target).value)"
-        /></label>
-        <label
-          >Retour<input
-            type="date"
-            [min]="minFin()"
-            [value]="store.fin()"
-            (change)="store.fin.set($any($event.target).value)"
-        /></label>
-        <div class="days">
-          @if (days() >= 1) {
-            @for (d of [days()]; track d) {
-              <b class="pop">{{ d }}</b>
-            }
-            <span>jour(s)</span>
-          } @else {
-            <span>Choisissez vos dates</span>
-          }
-        </div>
-      </div>
+      <app-range-calendar [carId]="store.carId() || null" [pricePerDay]="selectedPrice()" [(start)]="store.debut" [(end)]="store.fin" />
 
       @switch (vm().state) {
         @case ('idle') {
@@ -370,6 +346,7 @@ export class StepCarComponent {
   readonly store = inject(BookingStore);
   private cars = inject(CarService);
   completed = output<void>();
+private carService = inject(CarService);
 
   today = iso(new Date());
   error = signal('');
@@ -386,6 +363,12 @@ export class StepCarComponent {
         )
       : 0,
   );
+
+selectedPrice = computed(() => {
+  const id = this.store.carId();
+  if (!id) return null;
+  return this.carService.cars().find((c) => String(c.id) === String(id))?.prixJournalier ?? null;
+});
 
   private range = computed(() => {
     const d = this.store.debut(),
@@ -408,6 +391,7 @@ export class StepCarComponent {
     ),
     { initialValue: { state: 'idle', cars: [] } as Vm },
   );
+
 
   setDebut(v: string) {
     this.store.debut.set(v);

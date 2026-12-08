@@ -100,5 +100,45 @@ button:active:not(:disabled), .btn:active { transform: scale(.97); }
 /* the navbar and its dropdowns are always above the page */
 app-navbar { display: block; position: relative; z-index: 2000; }
 
-/* page transition without keeping a stacking layer after it ends (no "both") */
-main > router-outlet + * { display: block; animation: pageIn .5s var(--ease) backwards; }
+:root { --ease-cine: cubic-bezier(.16, 1, .3, 1); }
+
+/* the routed page; the animation is only the fallback for browsers without View Transitions */
+main > router-outlet + * { display: block; }
+@supports not (view-transition-name: none) {
+  main > router-outlet + * { animation: pageIn .5s var(--ease) backwards; }
+}
+
+/* A cinematic page change: old page dissolves and blurs, new page rises in */
+::view-transition-old(root) { animation: .35s var(--ease) both vtOut; }
+::view-transition-new(root) { animation: .7s var(--ease-cine) both vtIn; }
+@keyframes vtOut { to { opacity: 0; transform: scale(.985); filter: blur(6px); } }
+@keyframes vtIn { from { opacity: 0; transform: translateY(26px) scale(1.01); filter: blur(10px); } }
+
+/* Reveal on scroll (appCine) */
+.cine { opacity: 0; transition: opacity .9s var(--ease-cine) var(--d, 0ms), transform .9s var(--ease-cine) var(--d, 0ms), filter .9s var(--ease-cine) var(--d, 0ms); }
+.cine-up { transform: translateY(40px); } .cine-zoom { transform: scale(.92); }
+.cine-blur { filter: blur(14px); transform: translateY(16px); }
+.cine-left { transform: translateX(-48px); } .cine-right { transform: translateX(48px); }
+.cine.in { opacity: 1; transform: none; filter: none; }
+
+/* Word-by-word headline reveal (appSplit) */
+.split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+.split .w > span { display: inline-block; opacity: 0; transform: translateY(110%) rotate(4deg);
+  transition: transform 1s var(--ease-cine) calc(var(--i) * 70ms), opacity .6s calc(var(--i) * 70ms); }
+.split.go .w > span { opacity: 1; transform: none; }
+
+/* 3D tilt with moving glare (appTilt) */
+.tilt { position: relative; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); will-change: transform; }
+.tilt.tilting { transition: transform .08s linear; }
+.tilt::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .3), transparent 55%); }
+.tilt.tilting::after { opacity: 1; }
+
+/* Slow cinematic zoom on hero images (add class "kb") */
+.kb { animation: kb 16s ease-out forwards; } @keyframes kb { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+/* Light sweep on every primary button */
+.btn { position: relative; overflow: hidden; }
+.btn::after { content: ''; position: absolute; inset: 0; transform: translateX(-120%); pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35), transparent 70%); transition: transform .7s var(--ease); }
+@media (hover: hover) { .btn:hover:not(:disabled)::after { transform: translateX(120%); } }

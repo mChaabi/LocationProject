@@ -2,6 +2,8 @@ package com.example.locationBackEnd.controller;
 
 import com.example.locationBackEnd.dto.ContractView;
 import com.example.locationBackEnd.security.Authz;
+import com.example.locationBackEnd.security.Perm;
+import com.example.locationBackEnd.service.ClientMailService;
 import com.example.locationBackEnd.service.ContractService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import java.util.Map;
 public class ContractController {
     private final ContractService service;
     private final Authz authz;
+    private final ClientMailService clientMails;
 
     @GetMapping("/reservation/{id}")
     public ContractView view(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
@@ -32,6 +35,13 @@ public class ContractController {
                              HttpServletRequest req, @AuthenticationPrincipal Jwt jwt) throws IOException {
         authz.requireReservationAccess(jwt, id);          // the client, or the agency signing at the counter
         return service.sign(id, authz.ownerOf(id), signature, accepted, req.getRemoteAddr(), req.getHeader("User-Agent"));
+    }
+
+    @PostMapping("/reservation/{id}/send-email")
+    public Map<String, Boolean> sendEmail(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        Authz.requirePermission(jwt, Perm.MANAGE_CONTRACTS, Perm.MANAGE_RESERVATIONS);
+        clientMails.contract(id);
+        return Map.of("queued", true);
     }
 
     @GetMapping("/reservation/{id}/pdf")

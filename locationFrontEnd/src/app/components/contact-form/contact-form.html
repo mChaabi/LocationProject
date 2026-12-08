@@ -1,65 +1,92 @@
-<section class="contact-page">
-  <div class="container">
-    <div class="contact-wrapper">
-
-      <div class="contact-info">
-        <h2>Contactez-<span>nous</span></h2>
-        <p>Une question ? Notre équipe vous répond sous 24h.</p>
-
-        <div class="info-item">
-          <span class="icon">📍</span>
-          <div>
-            <h4>Adresse</h4>
-            <p>123 Avenue des Champs-Élysées, Paris</p>
-          </div>
-        </div>
-
-        <div class="info-item">
-          <span class="icon">📞</span>
-          <div>
-            <h4>Téléphone</h4>
-            <p>+33 1 23 45 67 89</p>
-          </div>
+<section class="page">
+  <div class="wrap">
+    <aside class="info" appCine="left">
+      <h1 appSplit>Contactez-nous</h1>
+      <p>Une question ? Notre équipe vous répond sous 24 h.</p>
+      <div class="item">
+        <span>📍</span>
+        <div>
+          <small>Adresse</small>
+          <b>{{ $any(agency.agency())?.address || '123 Avenue des Champs-Élysées, Paris' }}</b>
         </div>
       </div>
+      <div class="item">
+        <span>📞</span>
+        <div>
+          <small>Téléphone</small>
+          <b>{{ $any(agency.agency())?.phone || '+33 1 23 45 67 89' }}</b>
+        </div>
+      </div>
+      <div class="item">
+        <span>⏱️</span>
+        <div>
+          <small>Réponse</small>
+          <b>Sous 24 h ouvrées</b>
+        </div>
+      </div>
+    </aside>
 
-      <div class="contact-form-container">
-        @if (successMessage) {
-          <div class="alert-success">{{ successMessage }}</div>
-        }
+    <div class="card" appCine="right">
+      @if (sent()) {
+        <div class="done">
+          <div class="check">
+            <svg viewBox="0 0 52 52">
+              <path d="M14 27l8 8 16-17" />
+            </svg>
+          </div>
+          <h2>Message envoyé !</h2>
+          <p>Merci, nous vous répondons très vite.</p>
+          <button type="button" class="btn" (click)="again()">Envoyer un autre message</button>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <label class="f" [class.ok]="f.nomComplet.valid" [class.bad]="f.nomComplet.touched && f.nomComplet.invalid">
+            <input formControlName="nomComplet" placeholder=" " autocomplete="name">
+            <span>Nom complet</span>
+            <i>✓</i>
+          </label>
 
-        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
-          <div class="form-group">
-            <label>Nom complet</label>
-            <input type="text" formControlName="nomComplet" placeholder="Votre nom">
+          <div class="two">
+            <label class="f" [class.ok]="f.email.valid" [class.bad]="f.email.touched && f.email.invalid">
+              <input type="email" formControlName="email" placeholder=" " autocomplete="email">
+              <span>E-mail</span>
+              <i>✓</i>
+            </label>
+
+            <label
+              class="f"
+              [class.ok]="!!f.telephone.value && f.telephone.valid"
+              [class.bad]="f.telephone.touched && f.telephone.invalid"
+            >
+              <input type="tel" formControlName="telephone" placeholder=" " autocomplete="tel">
+              <span>Téléphone (facultatif)</span>
+              <i>✓</i>
+            </label>
           </div>
 
-          <div class="form-group">
-            <label>Email</label>
-            <input type="email" formControlName="email" placeholder="votre@email.com">
+          <div class="subjects">
+            @for (s of subjects; track s) {
+              <button type="button" [class.on]="f.sujet.value === s" (click)="f.sujet.setValue(s)">
+                {{ s }}
+              </button>
+            }
           </div>
 
-          <div class="form-group">
-            <label>Sujet</label>
-            <select formControlName="sujet">
-              <option value="">Sélectionnez un sujet</option>
-              <option value="Location">Question sur une location</option>
-              <option value="Tarifs">Informations tarifs</option>
-              <option value="Autre">Autre demande</option>
-            </select>
-          </div>
+          <label class="f area" [class.ok]="f.message.valid" [class.bad]="f.message.touched && f.message.invalid">
+            <textarea rows="5" formControlName="message" placeholder=" " maxlength="2000"></textarea>
+            <span>Votre message</span>
+            <em>{{ f.message.value?.length ?? 0 }} / 2000</em>
+          </label>
 
-          <div class="form-group">
-            <label>Message</label>
-            <textarea formControlName="message" rows="5" placeholder="Comment pouvons-nous vous aider ?"></textarea>
-          </div>
+          @if (error()) {
+            <p class="err">{{ error() }}</p>
+          }
 
-          <button type="submit" [disabled]="contactForm.invalid || isSubmitting" class="btn-submit">
-            {{ isSubmitting ? 'Envoi en cours...' : 'Envoyer le message' }}
+          <button type="submit" class="btn send" [disabled]="form.invalid || sending()">
+            {{ sending() ? 'Envoi…' : 'Envoyer le message' }}
           </button>
         </form>
-      </div>
-
+      }
     </div>
   </div>
 </section>

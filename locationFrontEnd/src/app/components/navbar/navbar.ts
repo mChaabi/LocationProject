@@ -4,9 +4,10 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter } from 'rxjs';
 import { AuthService } from '../../services/auth-service';
 import { NotificationBellComponent } from '../../shared/notification-bell';
+import { MagneticDirective } from '../../shared/cinematic';
 
 @Component({
-  selector: 'app-navbar', standalone: true, imports: [RouterLink, RouterLinkActive, NotificationBellComponent],
+  selector: 'app-navbar', standalone: true, imports: [RouterLink, RouterLinkActive, NotificationBellComponent,MagneticDirective],
   templateUrl: './navbar.html', styleUrl: './navbar.css'
 })
 export class NavbarComponent {

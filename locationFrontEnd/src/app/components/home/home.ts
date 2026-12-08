@@ -5,10 +5,11 @@ import { RevealDirective } from '../../shared/reveal';
 import { CounterDirective } from '../../shared/counter';
 import { CarCardComponent } from '../../shared/car-card/car-card';
 import {BenefitsComponent} from '../../shared/benefits/benefits';
+import { HowItWorksComponent } from '../how-it-works/how-it-works/how-it-works';
 
 @Component({
   selector: 'app-home', standalone: true,
-  imports: [RouterLink, CarCardComponent, RevealDirective, CounterDirective ,BenefitsComponent],
+  imports: [RouterLink, CarCardComponent, RevealDirective, CounterDirective, BenefitsComponent, HowItWorksComponent],
   templateUrl: './home.html', styleUrl: './home.css'
 })
 export class HomeComponent implements OnInit {

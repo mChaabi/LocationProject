@@ -10,11 +10,12 @@ import { MediaItem } from '../../../models/media';
 import { environment } from '../../../../environments/environment.development';
 import { whatsappLink } from '../../../shared/whatsapp';
 import { WhatsappBarComponent } from '../../../shared/whatsapp-bar';
+import { ContractSendComponent } from '../../../shared/contract-send';
 
 
 @Component({
   selector: 'app-reservation-file', standalone: true,
-  imports: [ClientDocsComponent, ContractSignComponent, InspectionEditorComponent, WhatsappBarComponent],
+  imports: [ClientDocsComponent, ContractSignComponent, InspectionEditorComponent, WhatsappBarComponent, ContractSendComponent],
   template: `
     @let r = reservation();
     <div class="drawer-overlay" (click)="closed.emit()">
@@ -72,6 +73,7 @@ import { WhatsappBarComponent } from '../../../shared/whatsapp-bar';
                 <article class="card">
                   <div class="ic mail">✉️</div>
                   <div class="grow"><b>E-mail au client</b><small>{{ client()?.email || 'e-mail manquant' }}</small></div>
+                  <app-contract-send [reservation]="reservation()" [client]="client()" [agency]="agency()" />
                   @if (mailHref(); as h) { <a class="go alt" [href]="h">Écrire</a> }
                 </article>
               </div>

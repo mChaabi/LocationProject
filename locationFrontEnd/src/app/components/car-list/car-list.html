@@ -1,30 +1,102 @@
 <section class="page">
   <header class="head">
-    <h1>Choisissez votre <em>voiture</em></h1>
-    <p>Passez la souris sur une carte, puis cliquez pour choisir.</p>
+    <h1 appSplit>Choisissez votre <em>voiture</em></h1>
+    <p appCine="up" [cineDelay]="300">Survolez une carte, puis réservez en quelques clics.</p>
   </header>
 
-  @if (range(); as r) {
-    <div class="range">📅 Voitures libres du <b>{{ r.debut }}</b> au <b>{{ r.fin }}</b>
-      <a routerLink="/cars">Effacer</a></div>
-  }
+  <div class="tools" appCine="up" [cineDelay]="400">
+    <label class="search">
+      🔍
+      <input
+        [value]="q()"
+        (input)="q.set($any($event.target).value)"
+        placeholder="Rechercher une voiture…"
+      >
+    </label>
 
-  <div class="toolbar">
-    <input placeholder="🔍 Rechercher une voiture…" (input)="search.set($any($event.target).value)">
-    @for (g of ['all', 'automatique', 'manuelle']; track g) {
-      <button [class.on]="gearbox() === g" (click)="gearbox.set(g)">{{ g === 'all' ? 'Toutes' : g }}</button>
-    }
-  </div>
-
-  <div class="grid">
-    @if (!ready()) {
-      @for (n of [1, 2, 3]; track n) { <div class="skeleton"></div> }
-    } @else {
-      @for (car of filtered(); track car.id; let i = $index) {
-        <app-car-card appReveal [style.--i]="i" [car]="car" [dates]="range()" />
-      } @empty {
-        <p class="empty">{{ range() ? 'Aucune voiture libre pour ces dates. Essayez d’autres dates.' : 'Aucune voiture trouvée.' }}</p>
+    <div class="chips">
+      @for (b of boxes; track b.key) {
+        <button type="button" [class.on]="box() === b.key" (click)="box.set(b.key)">
+          {{ b.label }}
+        </button>
       }
-    }
+    </div>
+
+    <select [value]="sort()" (change)="sort.set($any($event.target).value)">
+      <option value="default">Trier : pertinence</option>
+      <option value="price-asc">Prix croissant</option>
+      <option value="price-desc">Prix décroissant</option>
+      <option value="year">Plus récentes</option>
+    </select>
   </div>
+
+  <p class="count">{{ list().length }} voiture(s)</p>
+
+  @if (!cars.loaded()) {
+    <div class="grid">
+      @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+        <div class="skeleton" style="height:380px"></div>
+      }
+    </div>
+  } @else if (server.state() === 'down') {
+    <div class="empty">
+      <div>📡</div>
+      <p>Impossible de charger les voitures.</p>
+      <button type="button" class="btn" (click)="server.retry()">Réessayer</button>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (c of list(); track c.id; let i = $index) {
+        <article class="car" [appTilt]="6" appCine="up" [cineDelay]="(i % 3) * 120">
+          <div class="media">
+            <div class="ph">{{ c.marque[0] }}</div>
+            @if (c.imageUrL) {
+              <img
+                [src]="c.imageUrL"
+                [alt]="c.modele"
+                loading="lazy"
+                (error)="$any($event.target).remove()"
+              >
+            }
+            <span class="badge" [class.off]="!c.disponible">
+              {{ c.disponible ? 'Disponible' : 'Indisponible' }}
+            </span>
+          </div>
+
+          <div class="body">
+            <small>{{ c.marque }}</small>
+            <h3>{{ c.modele }}</h3>
+            <div class="tags">
+              <span>⚙️ {{ c.typeBoite }}</span>
+              <span>🎨 {{ c.couleur }}</span>
+              <span>📅 {{ c.annee }}</span>
+            </div>
+
+            <div class="foot">
+              <div class="price">
+                <b>{{ c.prixJournalier }}€</b>
+                <i>/jour</i>
+              </div>
+              <div class="acts">
+                <a [routerLink]="['/cars', c.id]" class="more">Détails</a>
+                <a
+                  [routerLink]="['/reservation']"
+                  [queryParams]="{ carId: c.id }"
+                  class="btn"
+                  [class.disabled]="!c.disponible"
+                >
+                  Réserver
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty">
+          <div>🔍</div>
+          <p>Aucune voiture trouvée.</p>
+        </div>
+      }
+    </div>
+  }
 </section>

@@ -1,50 +1,73 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AgencyService } from '../../services/agency-service';
+import { AuthService } from '../../services/auth-service';
 import { ContactService } from '../../services/contact-service';
-import { Contact } from '../../models/contact';
+import { apiError } from '../../shared/api-error';
+import { CineDirective, SplitDirective } from '../../shared/cinematic';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CineDirective, SplitDirective],
   templateUrl: './contact-form.html',
   styleUrl: './contact-form.css'
 })
 export class ContactComponent {
   private fb = inject(FormBuilder);
-  private contactService = inject(ContactService);
+  private service = inject(ContactService);
+  private auth = inject(AuthService);
+  readonly agency = inject(AgencyService);
 
-  contactForm: FormGroup = this.fb.group({
+  subjects = ['Question sur une location', 'Informations tarifs', 'Assistance', 'Autre demande'];
+  sending = signal(false);
+  sent = signal(false);
+  error = signal('');
+
+  form = this.fb.group({
     nomComplet: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    sujet: ['', Validators.required],
+    telephone: ['', Validators.pattern(/^\+?[0-9 .-]{8,18}$/)],
+    sujet: ['Question sur une location', Validators.required],
     message: ['', [Validators.required, Validators.minLength(10)]]
   });
+  f = this.form.controls;
 
-  isSubmitting = false;
-  successMessage = '';
-
-  onSubmit() {
-    if (this.contactForm.valid) {
-      this.isSubmitting = true;
-
-      const formData: Contact = {
-        ...this.contactForm.value,
-        dateEnvoi: new Date()
-      };
-
-      this.contactService.sendContact(formData).subscribe({
-        next: () => {
-          this.successMessage = 'Votre message a été envoyé avec succès !';
-          this.contactForm.reset();
-          this.isSubmitting = false;
-        },
-        error: () => {
-          alert("Une erreur est survenue lors de l'envoi.");
-          this.isSubmitting = false;
-        }
+  constructor() {
+    this.agency.load();
+    const u = this.auth.currentUser();
+    if (u) {
+      this.form.patchValue({
+        nomComplet: `${u.prenom} ${u.nom}`,
+        email: u.email,
+        telephone: u.telephone ?? ''
       });
     }
+  }
+
+  submit() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.sending.set(true);
+    this.error.set('');
+    const v = this.form.getRawValue();
+    this.service.sendContact({ ...v, telephone: v.telephone?.trim() || null }).subscribe({
+      next: () => {
+        this.sending.set(false);
+        this.sent.set(true);
+      },
+      error: e => {
+        this.sending.set(false);
+        this.error.set(apiError(e, 'Envoi impossible'));
+      }
+    });
+  }
+
+  again() {
+    this.form.patchValue({ message: '' });
+    this.form.markAsUntouched();
+    this.sent.set(false);
   }
 }

@@ -29,4 +29,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     @Query("select count(r) > 0 from Reservation r where r.carId = :carId and r.id <> :id and r.statut <> 'annulee' and r.dateDebut < :end and r.dateFin > :start")
     boolean overlapsOther(@Param("carId") String carId, @Param("id") Long id, @Param("start") LocalDate start, @Param("end") LocalDate end);
+
+    List<Reservation> findByCarIdAndStatutNotAndDateFinGreaterThanEqual(String carId, String statut, LocalDate from);
 }
