@@ -15,6 +15,8 @@ import { AdminCarsComponent } from './admin-cars';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AdminCarSheetsComponent } from './admin-car-sheets';
+import { AdminSidebarComponent } from './admin-sidebar';
+import { AdminDashboardComponent } from './admin-dashboard';
 
 @Component({
   selector: 'app-admin',
@@ -26,8 +28,10 @@ import { AdminCarSheetsComponent } from './admin-car-sheets';
     ReservationFileComponent,
     AdminAgencyComponent,
     AdminCarsComponent,
-    AdminCarSheetsComponent
-  ],
+    AdminCarSheetsComponent,
+    AdminSidebarComponent,
+    AdminDashboardComponent
+],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })

@@ -10,6 +10,7 @@ export interface MediaItem {
   contentType: string;
   size: number;
   note?: string | null;
+  missing?: boolean;
   tag?: string | null;
   createdAt: string;
 }

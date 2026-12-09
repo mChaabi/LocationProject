@@ -41,7 +41,7 @@ public class MediaController {
 
     public record MediaDto(String id, String ownerType, String ownerId, String kind, String review, String name,
                            String contentType, long size, LocalDateTime createdAt, String note, String tag) {
-        static MediaDto of(MediaFile f) {
+        static MediaDto of(MediaFile f, boolean missing) {
             return new MediaDto(f.getId(), f.getOwnerType().name(), f.getOwnerId(), f.getKind().name(), f.getReview().name(),
                     f.getOriginalName(), f.getContentType(), f.getSize(), f.getCreatedAt(), f.getReviewNote(), f.getTag());
         }
@@ -69,13 +69,13 @@ public class MediaController {
             String who = users.findById(Long.valueOf(ownerId)).map(u -> u.getPrenom() + " " + u.getNom()).orElse("Un client");
             notifications.documentUploaded(who, kind == MediaFile.Kind.LICENSE ? "Permis de conduire" : "Pièce d’identité");
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(MediaDto.of(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(MediaDto.of(saved, !storage.exists(saved)));
     }
 
     @GetMapping
     public List<MediaDto> list(@RequestParam MediaFile.Owner ownerType, @RequestParam String ownerId, @AuthenticationPrincipal Jwt jwt) {
         authz.requireRead(jwt, ownerType, ownerId);
-        return repo.findByOwnerTypeAndOwnerIdOrderByCreatedAtDesc(ownerType, ownerId).stream().map(MediaDto::of).toList();
+        return repo.findByOwnerTypeAndOwnerIdOrderByCreatedAtDesc(ownerType, ownerId).stream().map(f -> MediaDto.of(f, !storage.exists(f))).toList();
     }
 
     @GetMapping("/{id}/content")
@@ -119,7 +119,7 @@ public class MediaController {
             clientMails.documentRefused(f.getOwnerId(), label, f.getReviewNote());
         }
 
-        return MediaDto.of(saved);
+        return MediaDto.of(f, !storage.exists(f));
     }
 
     @DeleteMapping("/{id}")

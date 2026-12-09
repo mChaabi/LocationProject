@@ -4,13 +4,13 @@ import { Car } from '../../models/car';
 import { CarService } from '../../services/car-service';
 import { MediaService } from '../../services/media-service';
 import { CarInfoComponent } from '../car-info/car-info';
-import { CineDirective, ParallaxDirective } from '../../shared/cinematic';
+import { CineDirective, } from '../../shared/cinematic';
 import { RangeCalendarComponent } from '../../shared/range-calendar';
 
 @Component({
   selector: 'app-car-detail',
   standalone: true,
-  imports: [RouterLink, CarInfoComponent, RangeCalendarComponent, CineDirective, ParallaxDirective],
+  imports: [RouterLink, CarInfoComponent, RangeCalendarComponent, CineDirective, CineDirective],
   templateUrl: './car-detail.html',
   styleUrl: './car-detail.css'
 })

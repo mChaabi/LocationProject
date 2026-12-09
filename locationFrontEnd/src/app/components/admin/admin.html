@@ -1,21 +1,5 @@
 <div class="admin">
-  <aside>
-    <h3>Espace <em>Agence</em></h3>
-    <button [class.on]="tab() === 'dashboard'" (click)="tab.set('dashboard')">
-      📊 Tableau de bord
-    </button>
-    <button [class.on]="tab() === 'cars'" (click)="tab.set('cars')">🚗 Voitures</button>
-    <button [class.on]="tab() === 'fiches'" (click)="tab.set('fiches')">📋 Fiches voitures</button>
-    <button [class.on]="tab() === 'reservations'" (click)="tab.set('reservations')">
-      📅 Réservations
-    </button>
-    <button [class.on]="$any(tab()) === 'promos'" (click)="tab.set($any('promos'))">
-      🏷️ Promotions
-    </button>
-    <button [class.on]="tab() === 'agency'" (click)="tab.set('agency')">🏢 Agence</button>
-    <button [class.on]="tab() === 'clients'" (click)="tab.set('clients')">👥 Clients</button>
-    <button [class.on]="tab() === 'options'" (click)="tab.set('options')">➕ Options</button>
-  </aside>
+  <app-admin-sidebar [active]="tab()" (pick)="tab.set($any($event))" />
 
   <main>
     @switch ($any(tab())) { @case ('fiches') {
@@ -98,7 +82,7 @@
     <app-admin-agency />
     } @case ('clients') {
     <app-admin-clients />
-    } @case ('dashboard') {
+    <app-admin-dashboard (go)="tab.set($any($event))" />
     <div class="stats">
       @for (s of stats(); track s.label; let i = $index) {
       <div class="stat" [style.--i]="i">

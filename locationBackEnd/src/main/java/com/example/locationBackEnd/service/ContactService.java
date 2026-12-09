@@ -44,4 +44,6 @@ public class ContactService {
         return c;
     }
     public void delete(Long id) { contactRepository.deleteById(id); }
+
+    public Contact one(Long id) { return contactRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Message introuvable")); }
 }

@@ -4,7 +4,7 @@ export interface User {
   prenom: string;
   email: string;
   telephone: string;
-  role: 'admin' | 'client';
+  role: 'admin' | 'client' | 'staff'; permissions?: string[];
   dateInscription: Date;
   adresse?: string;
   numeroPermis?: string;

@@ -6,10 +6,11 @@ import { CounterDirective } from '../../shared/counter';
 import { CarCardComponent } from '../../shared/car-card/car-card';
 import {BenefitsComponent} from '../../shared/benefits/benefits';
 import { HowItWorksComponent } from '../how-it-works/how-it-works/how-it-works';
+import { ShowroomComponent } from '../showroom';
 
 @Component({
   selector: 'app-home', standalone: true,
-  imports: [RouterLink, CarCardComponent, RevealDirective, CounterDirective, BenefitsComponent, HowItWorksComponent],
+  imports: [RouterLink, CarCardComponent, RevealDirective, CounterDirective, BenefitsComponent, HowItWorksComponent, ShowroomComponent],
   templateUrl: './home.html', styleUrl: './home.css'
 })
 export class HomeComponent implements OnInit {

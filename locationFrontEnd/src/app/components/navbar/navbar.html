@@ -4,46 +4,49 @@
 
     <nav class="links" aria-label="Navigation principale">
       @for (l of links; track l.path) {
-        <a [routerLink]="l.path" routerLinkActive="active" class="lnk">{{ l.label }}</a>
+      <a [routerLink]="l.path" routerLinkActive="active" class="lnk">{{ l.label }}</a>
+      <li>
+        <a routerLink="/reservation" class="reserve big" (click)="closeMenu()"
+          >Réserver maintenant</a
+        >
+      </li>
       }
     </nav>
 
     <div class="actions">
+      <a routerLink="/reservation" class="reserve" appMagnetic>Réserver</a>
       @if (auth.currentUser(); as u) {
-        <div class="user">
-          <button
-            class="avatar-btn"
-            (click)="userOpen.set(!userOpen())"
-            [attr.aria-expanded]="userOpen()"
-          >
-            <span class="av">{{ initials() }}</span>
-            <span class="nm">{{ u.prenom }}</span>
-            <span class="chev" [class.up]="userOpen()">▾</span>
-          </button>
-          @if (userOpen()) {
-            <div class="menu" role="menu">
-              <div class="who">
-                <b>{{ u.prenom }} {{ u.nom }}</b
-                ><small>{{ u.email }}</small>
-              </div>
-              @if (auth.isAdmin()) {
-                <a routerLink="/admin" class="mi">📊 Tableau de bord</a>
-              }
-              <a routerLink="/reservation" class="reserve" appMagnetic>Réserver</a>
-              <a routerLink="/reservation" class="reserve big">Réserver maintenant</a>
-              <a routerLink="/mon-compte" class="mi">👤 Mon compte</a>
-              <a routerLink="/mes-reservations" class="mi">📅 Mes réservations</a>
-              <a routerLink="/mes-documents" class="mi">🪪 Mes documents</a>
-              <button class="mi out" (click)="logout()">↩ Déconnexion</button>
-            </div>
+      <div class="user">
+        <button
+          class="avatar-btn"
+          (click)="userOpen.set(!userOpen())"
+          [attr.aria-expanded]="userOpen()"
+        >
+          <span class="av">{{ initials() }}</span>
+          <span class="nm">{{ u.prenom }}</span>
+          <span class="chev" [class.up]="userOpen()">▾</span>
+        </button>
+        @if (userOpen()) {
+        <div class="menu" role="menu">
+          <div class="who">
+            <b>{{ u.prenom }} {{ u.nom }}</b
+            ><small>{{ u.email }}</small>
+          </div>
+          @if (auth.isAdmin()) {
+          <a routerLink="/admin" class="mi">📊 Tableau de bord</a>
           }
+          <a routerLink="/mon-compte" class="mi">👤 Mon compte</a>
+          <a routerLink="/mes-reservations" class="mi">📅 Mes réservations</a>
+          <a routerLink="/mes-documents" class="mi">🪪 Mes documents</a>
+          <button class="mi out" (click)="logout()">↩ Déconnexion</button>
         </div>
+        }
+      </div>
       } @else {
-        <a routerLink="/login" class="login">Connexion</a>
-        <a routerLink="/register" class="cta">Inscription</a>
-      }
-      @if (auth.isAdmin()) {
-        <app-notification-bell />
+      <a routerLink="/login" class="login">Connexion</a>
+      <a routerLink="/register" class="cta">Inscription</a>
+      } @if (auth.isAdmin()) {
+      @if (isBack()) { <app-notification-bell /> }
       }
       <button
         class="burger"
@@ -60,19 +63,17 @@
 <div class="mobile" [class.open]="menuOpen()" (click)="menuOpen.set(false)">
   <nav class="panel" (click)="$event.stopPropagation()">
     @for (l of links; track l.path; let i = $index) {
-      <a [routerLink]="l.path" routerLinkActive="active" [style.--i]="i">{{ l.label }}</a>
+    <a [routerLink]="l.path" routerLinkActive="active" [style.--i]="i">{{ l.label }}</a>
+    } @if (auth.currentUser()) { @if (auth.isAdmin()) {
+    <a routerLink="/admin" [style.--i]="4">📊 Tableau de bord</a>
     }
-    @if (auth.currentUser()) {
-      @if (auth.isAdmin()) {
-        <a routerLink="/admin" [style.--i]="4">📊 Tableau de bord</a>
-      }
-      <a routerLink="/mon-compte">👤 Mon compte</a>
-      <a routerLink="/mes-reservations" [style.--i]="5">📅 Mes réservations</a>
-      <a routerLink="/mes-documents" [style.--i]="6">🪪 Mes documents</a>
-      <button (click)="logout()" [style.--i]="7">↩ Déconnexion</button>
+    <a routerLink="/mon-compte">👤 Mon compte</a>
+    <a routerLink="/mes-reservations" [style.--i]="5">📅 Mes réservations</a>
+    <a routerLink="/mes-documents" [style.--i]="6">🪪 Mes documents</a>
+    <button (click)="logout()" [style.--i]="7">↩ Déconnexion</button>
     } @else {
-      <a routerLink="/login" [style.--i]="4">Connexion</a>
-      <a routerLink="/register" class="cta" [style.--i]="5">Inscription</a>
+    <a routerLink="/login" [style.--i]="4">Connexion</a>
+    <a routerLink="/register" class="cta" [style.--i]="5">Inscription</a>
     }
   </nav>
 </div>

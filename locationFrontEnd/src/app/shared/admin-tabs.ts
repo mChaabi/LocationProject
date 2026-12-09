@@ -1,0 +1,1 @@
+export const READY_TABS = new Set(['dashboard', 'reservations', 'cars', 'fiches', 'options', 'promos', 'clients', 'agency']);

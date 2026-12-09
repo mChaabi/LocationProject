@@ -1,4 +1,4 @@
-import { AfterViewInit, Directive, ElementRef, OnDestroy, inject, input } from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, OnDestroy, effect, inject, input } from '@angular/core';
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canHover = () => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
@@ -9,6 +9,29 @@ function onView(el: Element, cb: () => void): () => void {
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { cb(); io.disconnect(); } }, { threshold: 0.15 });
   io.observe(el);
   return () => io.disconnect();
+}
+
+@Directive({ selector: '[appCount]', standalone: true })
+export class CountDirective {
+  appCount = input<number | null>(0);
+  fmt = input<(n: number) => string>(n => String(Math.round(n)), { alias: 'countFmt' });
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private cur = 0; private raf = 0;
+  constructor() {
+    effect(() => {
+      const to = this.appCount() ?? 0, f = this.fmt(), from = this.cur;
+      cancelAnimationFrame(this.raf);
+      if (reduced()) { this.cur = to; this.el.textContent = f(to); return; }
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1100);
+        this.cur = from + (to - from) * (1 - Math.pow(1 - k, 4));
+        this.el.textContent = f(this.cur);
+        if (k < 1) this.raf = requestAnimationFrame(tick);
+      };
+      this.raf = requestAnimationFrame(tick);
+    });
+  }
 }
 
 /** <div appCine="up|zoom|blur|left|right" [cineDelay]="120"> */

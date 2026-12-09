@@ -20,4 +20,10 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     void markAllRead(@Param("now") LocalDateTime now);
 
     boolean existsByTypeAndTitleAndCreatedAtAfter(String type, String title, LocalDateTime after);
+
+    List<Notification> findTop100ByOrderByCreatedAtDesc();
+
+    @Modifying @Transactional
+    @Query("update Notification n set n.readAt = :t where n.id = :id and n.readAt is null")
+    int markRead(@Param("id") Long id, @Param("t") LocalDateTime t);
 }

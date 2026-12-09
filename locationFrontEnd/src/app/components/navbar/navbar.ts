@@ -5,10 +5,14 @@ import { filter } from 'rxjs';
 import { AuthService } from '../../services/auth-service';
 import { NotificationBellComponent } from '../../shared/notification-bell';
 import { MagneticDirective } from '../../shared/cinematic';
+import { isBackOffice } from '../../shared/perm';
 
 @Component({
-  selector: 'app-navbar', standalone: true, imports: [RouterLink, RouterLinkActive, NotificationBellComponent,MagneticDirective],
-  templateUrl: './navbar.html', styleUrl: './navbar.css'
+  selector: 'app-navbar',
+  standalone: true,
+  imports: [RouterLink, RouterLinkActive, NotificationBellComponent, MagneticDirective],
+  templateUrl: './navbar.html',
+  styleUrl: './navbar.css',
 })
 export class NavbarComponent {
   readonly auth = inject(AuthService);
@@ -20,8 +24,10 @@ export class NavbarComponent {
   scrolled = signal(false);
 
   links = [
-    { path: '/home', label: 'Accueil' }, { path: '/cars', label: 'Voitures' },
-    { path: '/about', label: 'À propos' }, { path: '/contact', label: 'Contact' }
+    { path: '/home', label: 'Accueil' },
+    { path: '/cars', label: 'Voitures' },
+    { path: '/about', label: 'À propos' },
+    { path: '/contact', label: 'Contact' },
   ];
   initials = computed(() => {
     const u = this.auth.currentUser();
@@ -29,15 +35,35 @@ export class NavbarComponent {
   });
 
   constructor() {
-    this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => { this.menuOpen.set(false); this.userOpen.set(false); });
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.menuOpen.set(false);
+        this.userOpen.set(false);
+      });
   }
 
-  @HostListener('window:scroll') onScroll() { this.scrolled.set(window.scrollY > 12); }
+  @HostListener('window:scroll') onScroll() {
+    this.scrolled.set(window.scrollY > 12);
+  }
   @HostListener('document:click', ['$event']) onDocClick(e: Event) {
     if (!this.host.nativeElement.contains(e.target as Node)) this.userOpen.set(false);
   }
-  @HostListener('document:keydown.escape') onEsc() { this.menuOpen.set(false); this.userOpen.set(false); }
+  @HostListener('document:keydown.escape') onEsc() {
+    this.menuOpen.set(false);
+    this.userOpen.set(false);
+  }
 
-  logout() { this.auth.logout(); this.router.navigate(['/home']); }
+  logout() {
+    this.auth.logout();
+    this.router.navigate(['/home']);
+  }
+  closeMenu() {
+    this.menuOpen.set(false);
+  }
+
+  isBack = computed(() => isBackOffice(this.auth.currentUser()));
 }

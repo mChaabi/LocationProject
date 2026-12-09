@@ -18,4 +18,6 @@ public class NotificationController {
     @GetMapping
     public Feed feed() { return new Feed(repo.findTop30ByOrderByCreatedAtDesc(), repo.countByReadAtIsNull()); }
     @PostMapping("/read-all") public void readAll() { repo.markAllRead(LocalDateTime.now()); }
+
+    @PostMapping("/{id}/read") public void read(@PathVariable Long id) { repo.markRead(id, LocalDateTime.now()); }
 }
