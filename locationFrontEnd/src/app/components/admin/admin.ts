@@ -17,6 +17,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AdminCarSheetsComponent } from './admin-car-sheets';
 import { AdminSidebarComponent } from './admin-sidebar';
 import { AdminDashboardComponent } from './admin-dashboard';
+import { AdminExpensesComponent } from './admin-expenses';
+import { AdminMessagesComponent } from './admin-messages';
+import { AdminStaffComponent } from './admin-staff';
+import { AdminPaymentsComponent } from './admin-payments';
 
 @Component({
   selector: 'app-admin',
@@ -30,7 +34,11 @@ import { AdminDashboardComponent } from './admin-dashboard';
     AdminCarsComponent,
     AdminCarSheetsComponent,
     AdminSidebarComponent,
-    AdminDashboardComponent
+    AdminDashboardComponent,
+    AdminExpensesComponent,
+    AdminMessagesComponent,
+    AdminStaffComponent,
+    AdminPaymentsComponent
 ],
   templateUrl: './admin.html',
   styleUrl: './admin.css',

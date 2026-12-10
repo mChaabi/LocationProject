@@ -5,11 +5,6 @@
     <nav class="links" aria-label="Navigation principale">
       @for (l of links; track l.path) {
       <a [routerLink]="l.path" routerLinkActive="active" class="lnk">{{ l.label }}</a>
-      <li>
-        <a routerLink="/reservation" class="reserve big" (click)="closeMenu()"
-          >Réserver maintenant</a
-        >
-      </li>
       }
     </nav>
 

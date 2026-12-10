@@ -128,4 +128,30 @@ export class ParallaxDirective implements AfterViewInit, OnDestroy {
   };
   ngAfterViewInit() { if (reduced()) return; addEventListener('scroll', this.on, { passive: true }); this.on(); }
   ngOnDestroy() { removeEventListener('scroll', this.on); cancelAnimationFrame(this.raf); }
+
+  
+}
+/** On a container: sets --px / --py (-1..1) from the cursor so children can move by depth */
+@Directive({ selector: '[appDepth]', standalone: true, host: { '(pointermove)': 'move($event)', '(pointerleave)': 'leave()' } })
+export class DepthDirective {
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private ok = canHover();
+  move(e: PointerEvent) {
+    if (!this.ok) return;
+    const r = this.el.getBoundingClientRect();
+    this.el.style.setProperty('--px', String(((e.clientX - r.left) / r.width - .5) * 2));
+    this.el.style.setProperty('--py', String(((e.clientY - r.top) / r.height - .5) * 2));
+  }
+  leave() { this.el.style.setProperty('--px', '0'); this.el.style.setProperty('--py', '0'); }
+}
+
+/** A soft light follows the cursor inside the element */
+@Directive({ selector: '[appSpot]', standalone: true, host: { class: 'spot', '(pointermove)': 'move($event)' } })
+export class SpotDirective {
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  move(e: PointerEvent) {
+    const r = this.el.getBoundingClientRect();
+    this.el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    this.el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }
 }

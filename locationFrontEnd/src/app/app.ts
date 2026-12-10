@@ -8,10 +8,11 @@ import { BottomNavComponent } from './shared/bottom-nav';
 import { ServerBannerComponent } from './shared/server-banner';
 import { IntroComponent } from './shared/intro';
 import { ScrollProgressComponent } from './shared/scroll-progress';
+import { AuroraComponent } from './shared/ui3d';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavbarComponent, FooterComponent, DocViewerComponent, ToastHostComponent, BottomNavComponent, ServerBannerComponent, IntroComponent, ScrollProgressComponent],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, DocViewerComponent, ToastHostComponent, BottomNavComponent, ServerBannerComponent, IntroComponent, ScrollProgressComponent, AuroraComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
