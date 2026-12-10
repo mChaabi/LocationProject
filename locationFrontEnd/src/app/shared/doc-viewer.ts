@@ -300,15 +300,9 @@ export class DocViewerComponent implements OnDestroy {
             }
           }
           this.error.set(
-            e?.name === 'TimeoutError'
-              ? 'Le serveur met trop de temps à répondre.'
-              : e?.status === 0
-              ? 'Le serveur ne répond pas : backend arrêté ou problème CORS.'
-              : e?.status === 404
-              ? this.viewer.admin()
-                ? "Le fichier n'existe plus sur le serveur : demandez au client de le renvoyer."
-                : 'Ce fichier a été perdu sur le serveur. Fermez cette fenêtre, supprimez-le puis envoyez-le à nouveau.'
-              : 'Erreur lors du chargement du document.'
+            e?.status === 404
+              ? 'Ce fichier n’existe plus sur le serveur.'
+              : `Erreur ${e?.status ?? '?'} : voir la console du serveur (IntelliJ).`
           );
         },
       });

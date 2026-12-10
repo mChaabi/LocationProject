@@ -7,3 +7,42 @@ export function whatsappLink(phone: string, countryCode: string, text = ''): str
   d = d.replace(/\D/g, '');
   return d.length >= 8 ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : null;
 }
+
+const isMobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+export function openWhatsapp(href: string) {
+  const u = new URL(href);
+  const phone = u.pathname.replace(/\D/g, ''),
+    text = u.searchParams.get('text') ?? '';
+  const q = `phone=${phone}&text=${encodeURIComponent(text)}`;
+  if (isMobile()) {
+    location.href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    return;
+  }
+  let left = false;
+  const onBlur = () => {
+    left = true;
+  };
+  addEventListener('blur', onBlur, { once: true });
+  location.href = `whatsapp://send?${q}`; // WhatsApp desktop
+  setTimeout(() => {
+    removeEventListener('blur', onBlur);
+    if (!left) window.open(`https://web.whatsapp.com/send?${q}`, '_blank', 'noopener');
+  }, 1600);
+}
+
+/** one listener for every wa.me link in the app */
+export function installWhatsappLinks() {
+  document.addEventListener(
+    'click',
+    (e) => {
+      const a = (e.target as HTMLElement).closest?.(
+        'a[href^="https://wa.me/"]'
+      ) as HTMLAnchorElement | null;
+      if (!a || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      openWhatsapp(a.href);
+    },
+    true
+  );
+}

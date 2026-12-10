@@ -31,25 +31,13 @@ import { DepthDirective } from './cinematic';
   </header>`,
   styles: [
     `
-      .stage {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 18px;
-        flex-wrap: wrap;
-        min-height: 130px;
-        padding: 26px 240px 26px 30px;
-        margin-bottom: 22px;
-        overflow: hidden;
-        border-radius: 28px;
-        color: #fff;
-        background: radial-gradient(circle at 82% 18%, rgba(168, 85, 247, 0.5), transparent 48%),
-          radial-gradient(circle at 8% 115%, rgba(56, 189, 248, 0.25), transparent 50%),
-          linear-gradient(135deg, #0b1220, #1e1b4b 75%);
-        box-shadow: 0 30px 70px rgba(30, 27, 75, 0.38);
-        animation: stageIn 1s var(--ease-cine) backwards;
-      }
+      .background: radial-gradient(
+          circle at 82% 18%,
+          color-mix(in srgb, var(--a2, #a855f7) 65%, transparent),
+          transparent 48%
+        ),
+        radial-gradient(circle at 8% 115%, rgba(56, 189, 248, 0.22), transparent 50%),
+        linear-gradient(135deg, #0b1220, color-mix(in srgb, var(--a1, #4338ca) 40%, #0b1220) 78%);
       .stage::before {
         content: '';
         position: absolute;
@@ -382,7 +370,10 @@ export class SwitchComponent {
 @Component({
   selector: 'app-aurora',
   standalone: true,
-  template: `<div class="a" aria-hidden="true"><i></i><i></i><i></i></div>`,
+  template: `<div class="a" aria-hidden="true">
+    <i></i><i></i><i></i>
+    <div class="floor"></div>
+  </div>`,
   styles: [
     `
       .a {
@@ -400,6 +391,28 @@ export class SwitchComponent {
         filter: blur(90px);
         opacity: 0.35;
         animation: drift 24s ease-in-out infinite alternate;
+      }
+      .floor {
+        position: fixed;
+        left: -30%;
+        right: -30%;
+        bottom: -8vh;
+        height: 52vh;
+        transform: perspective(520px) rotateX(62deg);
+        transform-origin: center bottom;
+        pointer-events: none;
+        opacity: 0.5;
+        background-image: linear-gradient(rgba(99, 102, 241, 0.22) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(99, 102, 241, 0.22) 1px, transparent 1px);
+        background-size: 60px 60px;
+        -webkit-mask-image: linear-gradient(to top, #000, transparent 90%);
+        mask-image: linear-gradient(to top, #000, transparent 90%);
+        animation: grid 6s linear infinite;
+      }
+      @keyframes grid {
+        to {
+          background-position: 0 60px;
+        }
       }
       i:nth-child(1) {
         left: -10vmax;

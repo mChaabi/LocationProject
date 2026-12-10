@@ -21,6 +21,7 @@ import { AdminExpensesComponent } from './admin-expenses';
 import { AdminMessagesComponent } from './admin-messages';
 import { AdminStaffComponent } from './admin-staff';
 import { AdminPaymentsComponent } from './admin-payments';
+import { AdminOptionsComponent } from './admin-options';
 
 @Component({
   selector: 'app-admin',
@@ -38,7 +39,8 @@ import { AdminPaymentsComponent } from './admin-payments';
     AdminExpensesComponent,
     AdminMessagesComponent,
     AdminStaffComponent,
-    AdminPaymentsComponent
+    AdminPaymentsComponent,
+    AdminOptionsComponent
 ],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
@@ -82,6 +84,15 @@ export class AdminComponent implements OnInit {
   franchise: [null as number | null],
   recommended: false,
 });
+
+private readonly TONES: Record<string, { a1: string; a2: string }> = {
+  dashboard: { a1: '#6366f1', a2: '#a855f7' }, reservations: { a1: '#0ea5e9', a2: '#6366f1' }, cars: { a1: '#10b981', a2: '#0ea5e9' },
+  fiches: { a1: '#14b8a6', a2: '#6366f1' }, options: { a1: '#f59e0b', a2: '#ef4444' }, promos: { a1: '#f43f5e', a2: '#f59e0b' },
+  clients: { a1: '#06b6d4', a2: '#6366f1' }, agency: { a1: '#64748b', a2: '#6366f1' }, depenses: { a1: '#f97316', a2: '#ef4444' },
+  impayes: { a1: '#10b981', a2: '#22c55e' }, messages: { a1: '#ec4899', a2: '#a855f7' }, equipe: { a1: '#8b5cf6', a2: '#6366f1' }
+};
+// in the class:
+tone = computed(() => this.TONES[this.tab()] ?? this.TONES['dashboard']);
 
   // in ngOnInit: this.optService.load();
   addOption() {

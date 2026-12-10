@@ -31,7 +31,10 @@ interface Health {
           <b>{{ c.label }}</b
           ><small>{{ c.detail }}</small
           >@if (c.fix) { <em>👉 {{ c.fix }}</em> } @if (c.key === 'files' && c.status === 'ERROR') {
-          <button class="soft" (click)="clean()">🧹 Nettoyer</button> }
+          <button class="soft" (click)="clean()">🧹 Nettoyer</button>
+          <button type="button" class="soft" [disabled]="recovering()" (click)="recover()">
+            {{ recovering() ? 'Recherche…' : '🔎 Récupérer les fichiers perdus' }}</button
+          >}
         </div>
       </li>
       }
@@ -240,6 +243,29 @@ export class SystemHealthComponent implements OnInit {
       error: (e) => {
         this.testing.set(false);
         this.result.set({ ok: false, message: apiError(e, 'Test impossible') });
+      },
+    });
+  }
+
+  recovering = signal(false);
+  recover() {
+    this.recovering.set(true);
+    this.http.post<any>(`${this.api}/recover-files`, null).subscribe({
+      next: (r) => {
+        this.recovering.set(false);
+        this.result.set({
+          ok: r.stillMissing === 0,
+          message:
+            `${r.recovered} fichier(s) restauré(s)` +
+            (r.stillMissing
+              ? ` · ${r.stillMissing} introuvable(s) : cliquez sur Nettoyer et demandez aux clients de les renvoyer.`
+              : ' · tout est en place ✓'),
+        });
+        this.load();
+      },
+      error: (e) => {
+        this.recovering.set(false);
+        this.result.set({ ok: false, message: apiError(e, 'Récupération impossible') });
       },
     });
   }

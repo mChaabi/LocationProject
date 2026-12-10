@@ -40,10 +40,16 @@ public class MediaController {
     private final ClientMailService clientMails;
 
     public record MediaDto(String id, String ownerType, String ownerId, String kind, String review, String name,
-                           String contentType, long size, LocalDateTime createdAt, String note, String tag) {
-        static MediaDto of(MediaFile f, boolean missing) {
-            return new MediaDto(f.getId(), f.getOwnerType().name(), f.getOwnerId(), f.getKind().name(), f.getReview().name(),
-                    f.getOriginalName(), f.getContentType(), f.getSize(), f.getCreatedAt(), f.getReviewNote(), f.getTag());
+                           String contentType, long size, LocalDateTime createdAt, String note, String tag,
+                           boolean missing) {
+        static MediaDto of(MediaFile f) {
+            return of(f, false);
+        }
+
+        public static MediaDto of(MediaFile f, boolean missing) {
+            return new MediaDto(f.getId(), f.getOwnerType().name(), f.getOwnerId(), f.getKind().name(),
+                    f.getReview().name(), f.getOriginalName(), f.getContentType(), f.getSize(),
+                    f.getCreatedAt(), f.getReviewNote(), f.getTag(), missing);
         }
     }
 
@@ -71,6 +77,8 @@ public class MediaController {
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(MediaDto.of(saved, !storage.exists(saved)));
     }
+
+
 
     @GetMapping
     public List<MediaDto> list(@RequestParam MediaFile.Owner ownerType, @RequestParam String ownerId, @AuthenticationPrincipal Jwt jwt) {

@@ -9,6 +9,8 @@ import { ServerBannerComponent } from './shared/server-banner';
 import { IntroComponent } from './shared/intro';
 import { ScrollProgressComponent } from './shared/scroll-progress';
 import { AuroraComponent } from './shared/ui3d';
+import { installWhatsappLinks } from './shared/whatsapp';
+import { installAutoDepth } from './shared/auto-depth';
 
 @Component({
   selector: 'app-root',
@@ -18,4 +20,5 @@ import { AuroraComponent } from './shared/ui3d';
 })
 export class App {
   protected readonly title = signal('locationFrontEnd');
+  constructor() { installAutoDepth(); installWhatsappLinks(); }
 }

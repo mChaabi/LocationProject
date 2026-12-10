@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -68,6 +69,33 @@ public class SystemController {
         s.setNotifyEmail(f.email().trim());
         agency.save(s);
         return health();
+    }
+
+    @PostMapping("/recover-files")
+    public Map<String, Object> recover(@RequestParam(required = false) String path) {
+        List<Path> dirs = new ArrayList<>();
+        String home = System.getProperty("user.home"), cwd = System.getProperty("user.dir");
+        for (String p : new String[] { path, "uploads", cwd + "/uploads", home + "/uploads", home + "/autodrive-data/uploads", cwd + "/../uploads" }) {
+            if (p == null || p.isBlank()) continue;
+            Path d = Path.of(p).toAbsolutePath().normalize();
+            if (!d.equals(storage.root()) && Files.isDirectory(d) && !dirs.contains(d)) dirs.add(d);
+        }
+        int recovered = 0;
+        List<Map<String, String>> missing = new ArrayList<>();
+        for (MediaFile f : media.findAll()) {
+            if (storage.exists(f)) continue;
+            boolean ok = false;
+            for (Path d : dirs) {
+                Path src = d.resolve(f.getStoredName()).normalize();
+                if (src.startsWith(d) && Files.isRegularFile(src)) {
+                    try { Files.copy(src, storage.root().resolve(f.getStoredName())); ok = true; break; } catch (
+                            IOException ignored) { }
+                }
+            }
+            if (ok) recovered++;
+            else if (missing.size() < 20) missing.add(Map.of("name", String.valueOf(f.getOriginalName()), "kind", String.valueOf(f.getKind()), "owner", f.getOwnerType() + ":" + f.getOwnerId()));
+        }
+        return Map.of("recovered", recovered, "stillMissing", missing.size(), "searched", dirs.stream().map(Path::toString).toList(), "missing", missing);
     }
 
     @PostMapping("/clean-missing")

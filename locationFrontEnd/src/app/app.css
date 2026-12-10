@@ -1,1 +1,9 @@
 @media (max-width:900px) { main { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
+.d3 { filter: drop-shadow(0 22px 30px rgba(79, 70, 229, .2)); }
+.ui-empty { grid-column: 1 / -1; }
+
+/* page colors: the admin wrapper sets --a1 and --a2 */
+.ui-card::before { content: ''; position: absolute; left: 20px; right: 20px; top: 0; height: 3px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--a1, #6366f1), var(--a2, #a855f7)); }
+.ui-btn { background: linear-gradient(135deg, var(--a1, #4f46e5), var(--a2, #7c3aed)); box-shadow: 0 10px 24px color-mix(in srgb, var(--a1, #4f46e5) 35%, transparent); }
+.ui-chip.on { background: var(--a1, #6366f1); border-color: var(--a1, #6366f1); }
+.ui-pill { background: color-mix(in srgb, var(--a1, #6366f1) 14%, #fff); color: color-mix(in srgb, var(--a1, #6366f1) 70%, #000); }

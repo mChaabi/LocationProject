@@ -26,7 +26,7 @@ import { ViewerService } from './viewer-service';
         @for (m of by()[s.kind]; track m.id) {
         <article class="file">
           @if (m.missing) {
-          <span class="st lost">⚠️ Fichier perdu · supprimez-le et renvoyez-le</span>
+          <span class="st lost">⚠️ Fichier perdu · renvoyez-le</span>
           }
           <button
             type="button"
