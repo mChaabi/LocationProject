@@ -11,6 +11,7 @@ import { ScrollProgressComponent } from './shared/scroll-progress';
 import { AuroraComponent } from './shared/ui3d';
 import { installWhatsappLinks } from './shared/whatsapp';
 import { installAutoDepth } from './shared/auto-depth';
+import { installPerfGuard } from './shared/perf-guard';
 
 @Component({
   selector: 'app-root',
@@ -20,5 +21,5 @@ import { installAutoDepth } from './shared/auto-depth';
 })
 export class App {
   protected readonly title = signal('locationFrontEnd');
-  constructor() { installAutoDepth(); installWhatsappLinks(); }
+  constructor() { installPerfGuard(); installAutoDepth(); installWhatsappLinks(); }
 }

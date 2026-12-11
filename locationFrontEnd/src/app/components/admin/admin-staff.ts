@@ -52,7 +52,7 @@ const PRESETS = [
 
     <div class="grid">
       @for (s of staff(); track s.id; let i = $index) {
-      <article class="ui-card st3" appSpot [style.--i]="i">
+      <article class="ui-card st3" [style.--i]="i">
         <header>
           <div class="ring" [style.--p]="pct(s)">
             <span class="av">{{ ini(s) }}</span>
@@ -72,22 +72,22 @@ const PRESETS = [
           @for (p of presets; track p.l) {
           <button type="button" class="ui-chip" (click)="apply(s, p.p)">{{ p.l }}</button> }
         </div>
-        <div class="tiles">
+        <ul>
           @for (p of perms; track p.key) {
-          <button
-            type="button"
-            class="perm3"
-            [class.on]="has(s, p.key)"
-            [disabled]="busy() === s.id"
-            (click)="toggle(s, p.key, !has(s, p.key))"
-          >
-            <span class="pi">{{ p.icon }}</span
-            ><b>{{ p.label }}</b
-            ><small>{{ p.desc }}</small
-            ><i class="chk">{{ has(s, p.key) ? '✓' : '' }}</i>
-          </button>
+          <li [class.on]="has(s, p.key)">
+            <span class="pi">{{ p.icon }}</span>
+            <div>
+              <b>{{ p.label }}</b
+              ><small>{{ p.desc }}</small>
+            </div>
+            <app-switch
+              [on]="has(s, p.key)"
+              [disabled]="busy() === s.id"
+              (toggled)="toggle(s, p.key, $event)"
+            />
+          </li>
           }
-        </div>
+        </ul>
         <div class="sees">
           <small>Dans son menu, il verra</small>
           <div class="ui-chips">
@@ -106,7 +106,60 @@ const PRESETS = [
       </div>
       }
     </div>
-    @if (error()) {
+    @for (s of staff(); track s.id; let i = $index) {
+    <article class="ui-card st3" appSpot [style.--i]="i">
+      <header>
+        <div class="ring" [style.--p]="pct(s)">
+          <span class="av">{{ ini(s) }}</span>
+        </div>
+        <div class="grow">
+          <b>{{ s.prenom }} {{ s.nom }}</b
+          ><small>{{ s.email }}</small
+          ><em class="ui-pill">{{ s.permissions.length }} / {{ perms.length }} droits</em>
+        </div>
+        @if (delId() === s.id) {
+        <button type="button" class="ui-btn red sm" (click)="remove(s)">Supprimer ?</button
+        ><button type="button" class="ui-btn ghost sm" (click)="delId.set(null)">Non</button> }
+        @else {
+        <button type="button" class="ui-btn ghost sm" (click)="delId.set(s.id)">🗑️</button> }
+      </header>
+      <div class="ui-chips pre">
+        @for (p of presets; track p.l) {
+        <button type="button" class="ui-chip" (click)="apply(s, p.p)">{{ p.l }}</button> }
+      </div>
+      <div class="tiles">
+        @for (p of perms; track p.key) {
+        <button
+          type="button"
+          class="perm3"
+          [class.on]="has(s, p.key)"
+          [disabled]="busy() === s.id"
+          (click)="toggle(s, p.key, !has(s, p.key))"
+        >
+          <span class="pi">{{ p.icon }}</span
+          ><b>{{ p.label }}</b
+          ><small>{{ p.desc }}</small
+          ><i class="chk">{{ has(s, p.key) ? '✓' : '' }}</i>
+        </button>
+        }
+      </div>
+      <div class="sees">
+        <small>Dans son menu, il verra</small>
+        <div class="ui-chips">
+          @for (m of sees(s); track m) { <span class="ui-pill">{{ m }}</span> }
+        </div>
+      </div>
+      @if (saved() === s.id) {
+      <p class="saved">✓ Enregistré. Actif à la prochaine connexion.</p>
+      }
+    </article>
+    } @empty {
+    <div class="ui-empty">
+      <div>👥</div>
+      <p>Aucun collaborateur pour le moment.</p>
+      <button type="button" class="ui-btn" (click)="openNew()">Ajouter le premier</button>
+    </div>
+    } @if (error()) {
     <p class="ui-err">{{ error() }}</p>
     } @if (modal()) {
     <app-modal3d title="Nouveau collaborateur" width="560px" (closed)="modal.set(false)">
@@ -161,13 +214,6 @@ const PRESETS = [
     }`,
   styles: [
     `
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-        gap: 18px;
-        align-items: start;
-      }
-
       header {
         display: flex;
         align-items: center;
@@ -271,29 +317,7 @@ const PRESETS = [
         padding: 6px 11px;
         font-size: 0.7rem;
       }
-      .tiles {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-      .perm3 {
-        position: relative;
-        display: grid;
-        gap: 3px;
-        align-content: start;
-        padding: 14px 12px;
-        text-align: left;
-        cursor: pointer;
-        border: 1.5px solid var(--line);
-        border-radius: 16px;
-        background: #f8fafc;
-        color: var(--ink);
-        font: inherit;
-        transition: background 0.35s, border-color 0.35s, box-shadow 0.35s;
-      }
-      .pi {
-        font-size: 1.4rem;
-      }
+
       .perm3 b {
         font-size: 0.82rem;
       }
@@ -307,20 +331,62 @@ const PRESETS = [
         border-color: #34d399;
         box-shadow: 0 14px 30px rgba(16, 185, 129, 0.25);
       }
-      .chk {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        width: 22px;
-        height: 22px;
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+        gap: 20px;
+        align-items: start;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 16px;
+        background: #f8fafc;
+        border: 1px solid transparent;
+        transition: background 0.35s, border-color 0.35s;
+      }
+      li.on {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+      }
+      li > div {
+        flex: 1;
+        min-width: 0;
+      }
+      li b {
+        display: block;
+        font-size: 0.88rem;
+      }
+      li small {
+        color: var(--muted);
+        font-size: 0.72rem;
+        line-height: 1.35;
+      }
+      .pi {
+        width: 38px;
+        height: 38px;
+        flex: none;
         display: grid;
         place-items: center;
-        border-radius: 50%;
-        background: #e2e8f0;
-        color: #fff;
-        font: 700 0.75rem 'Inter';
-        font-style: normal;
-        transition: background 0.3s, transform 0.4s var(--ease);
+        border-radius: 12px;
+        background: #fff;
+        font-size: 1.2rem;
+        box-shadow: var(--shadow);
+      }
+      @media (max-width: 640px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
       .on .chk {
         background: #10b981;

@@ -31,6 +31,14 @@ export function openWhatsapp(href: string) {
   }, 1600);
 }
 
+export function intlPhone(phone: string, cc: string) {
+  const d = (phone ?? '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+')) return d.slice(1);
+  if (d.startsWith('00')) return d.slice(2);
+  const code = cc.replace(/\D/g, '');
+  return d.startsWith('0') ? code + d.slice(1) : d.startsWith(code) ? d : code + d;
+}
+
 /** one listener for every wa.me link in the app */
 export function installWhatsappLinks() {
   document.addEventListener(

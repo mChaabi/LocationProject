@@ -23,7 +23,7 @@ const EMOJIS = ['🛡️', '👑', '👶', '🧭', '📶', '🔌', '🧳', '🎿
       @for (o of ins(); track o.id; let i = $index) {
         <article class="opt3 ui-card ins" [class.rec]="o.recommended" appSpot [style.--i]="i">
           @if (o.recommended) { <em class="tag">★ Recommandé</em> }
-          <span class="big">{{ o.icon || '🛡️' }}</span><h4>{{ o.name }}</h4><p>{{ o.description || 'Aucune description' }}</p>
+          <span class="big">PICT.test(o.icon ?? '') ? o.icon : '✨'</span><h4>{{ o.name }}</h4><p>{{ o.description || 'Aucune description' }}</p>
           <div class="fr"><small>Franchise</small><b>{{ o.franchise == null ? '—' : o.franchise + ' €' }}</b></div>
           <div class="pr">+{{ o.price }} € <i>/jour</i></div>
           <div class="acts">@if (delId() === o.id) { <button type="button" class="ui-btn red sm" (click)="remove(o)">Supprimer ?</button><button type="button" class="ui-btn ghost sm" (click)="delId.set(null)">Non</button> } @else { <button type="button" class="ui-btn ghost sm" (click)="edit(o)">✏️ Modifier</button><button type="button" class="ui-btn ghost sm" (click)="delId.set(o.id)">🗑️</button> }</div>
@@ -35,7 +35,7 @@ const EMOJIS = ['🛡️', '👑', '👶', '🧭', '📶', '🔌', '🧳', '🎿
     <div class="grid">
       @for (o of extras(); track o.id; let i = $index) {
         <article class="opt3 ui-card" appSpot [style.--i]="i">
-          <span class="big">{{ o.icon || '✨' }}</span><h4>{{ o.name }}</h4><p>{{ o.description || 'Aucune description' }}</p>
+          <span class="big">PICT.test(o.icon ?? '') ? o.icon : '✨'</span><h4>{{ o.name }}</h4><p>{{ o.description || 'Aucune description' }}</p>
           <div class="pr">+{{ o.price }} € <i>/jour</i></div>
           <div class="acts">@if (delId() === o.id) { <button type="button" class="ui-btn red sm" (click)="remove(o)">Supprimer ?</button><button type="button" class="ui-btn ghost sm" (click)="delId.set(null)">Non</button> } @else { <button type="button" class="ui-btn ghost sm" (click)="edit(o)">✏️ Modifier</button><button type="button" class="ui-btn ghost sm" (click)="delId.set(o.id)">🗑️</button> }</div>
         </article>
@@ -80,6 +80,9 @@ export class AdminOptionsComponent implements OnInit {
   extras = computed(() => this.items().filter(o => o.category !== 'INSURANCE'));
   modal = signal(false); editId = signal<number | null>(null); busy = signal(false); error = signal(''); modalError = signal(''); delId = signal<number | null>(null);
   form = this.fb.group({ category: ['EXTRA' as 'EXTRA' | 'INSURANCE'], icon: ['✨'], name: ['', Validators.required], description: [''], price: [null as number | null, [Validators.required, Validators.min(0.5)]], franchise: [null as number | null], recommended: [false] });
+
+private readonly PICT = /\p{Extended_Pictographic}/u;
+emoji(o: Opt) { return o.icon && this.PICT.test(o.icon) ? o.icon : o.category === 'INSURANCE' ? '🛡️' : '🎒'; }
 
   ngOnInit() { this.load(); }
   load() { this.http.get<Opt[]>(this.api).subscribe({ next: l => this.items.set(l), error: e => this.error.set(apiError(e, 'Chargement impossible')) }); }

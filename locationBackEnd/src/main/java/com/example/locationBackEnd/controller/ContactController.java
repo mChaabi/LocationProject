@@ -41,6 +41,9 @@ public class ContactController {
     @DeleteMapping("/{id}") @PreAuthorize("@perms.can('MANAGE_MESSAGES')") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) { service.delete(id); }
 
-    @GetMapping("/{id}") @PreAuthorize("@perms.can('MANAGE_MESSAGES')")
-    public Contact one(@PathVariable Long id) { return service.one(id); }
+    @GetMapping("/{id}")
+    @PreAuthorize("@perms.can('MANAGE_MESSAGES')")
+    public ContactService.View one(@PathVariable Long id) {
+        return service.one(id);
+    }
 }

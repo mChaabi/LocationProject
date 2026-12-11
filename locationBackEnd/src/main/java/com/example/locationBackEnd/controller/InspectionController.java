@@ -8,7 +8,7 @@ import com.example.locationBackEnd.entity.Inspection;
 import com.example.locationBackEnd.entity.MediaFile;
 import com.example.locationBackEnd.service.FileStorageService;
 import com.example.locationBackEnd.service.InspectionService;
-import jakarta.annotation.Resource;
+import org.springframework.core.io.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;

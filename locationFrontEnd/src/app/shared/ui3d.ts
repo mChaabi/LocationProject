@@ -21,8 +21,7 @@ import { DepthDirective } from './cinematic';
           ><i>{{ icon() }}</i
           ><i>{{ icon() }}</i
           ><i>{{ icon() }}</i
-          ><i>{{ icon() }}</i
-          ><i>{{ icon() }}</i>
+          ><i></i><i></i>
         </div>
       </div>
       <div class="l l2"><span class="orb"></span></div>
@@ -31,22 +30,29 @@ import { DepthDirective } from './cinematic';
   </header>`,
   styles: [
     `
-      .background: radial-gradient(
-          circle at 82% 18%,
-          color-mix(in srgb, var(--a2, #a855f7) 65%, transparent),
-          transparent 48%
-        ),
-        radial-gradient(circle at 8% 115%, rgba(56, 189, 248, 0.22), transparent 50%),
-        linear-gradient(135deg, #0b1220, color-mix(in srgb, var(--a1, #4338ca) 40%, #0b1220) 78%);
-      .stage::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-        background-size: 34px 34px;
-        -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%);
-        mask-image: linear-gradient(90deg, transparent, #000 70%);
+      :host {
+        display: block;
+        margin-bottom: 22px;
+      }
+      .stage {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        min-height: 128px;
+        padding: 26px 230px 26px 30px;
+        overflow: hidden;
+        border-radius: 28px;
+        color: #fff;
+        background: radial-gradient(
+            circle at 85% 20%,
+            color-mix(in srgb, var(--a2, #a855f7) 70%, transparent),
+            transparent 50%
+          ),
+          linear-gradient(135deg, #0b1220, color-mix(in srgb, var(--a1, #4338ca) 45%, #0b1220));
+        box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
       }
       .tx {
         position: relative;
@@ -64,14 +70,10 @@ import { DepthDirective } from './cinematic';
         font-size: 1.6rem;
         background: rgba(255, 255, 255, 0.12);
         border: 1px solid rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(8px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-        animation: bob 4s ease-in-out infinite;
       }
       h2 {
         margin: 0;
         font-size: 1.55rem;
-        letter-spacing: -0.01em;
       }
       p {
         margin: 3px 0 0;
@@ -90,27 +92,27 @@ import { DepthDirective } from './cinematic';
         right: 26px;
         top: 0;
         bottom: 0;
-        width: 200px;
+        width: 190px;
         perspective: 700px;
         pointer-events: none;
       }
       .l {
         position: absolute;
         transform: translate3d(
-          calc(var(--px, 0) * var(--k) * 24px),
-          calc(var(--py, 0) * var(--k) * 16px),
+          calc(var(--px, 0) * var(--k) * 20px),
+          calc(var(--py, 0) * var(--k) * 12px),
           0
         );
         transition: transform 0.3s ease-out;
       }
       .l1 {
         --k: 1.4;
-        left: 66px;
+        left: 60px;
         top: 50%;
         margin-top: -32px;
       }
       .l2 {
-        --k: 2.6;
+        --k: 2.4;
         right: 6px;
         top: 18px;
       }
@@ -125,6 +127,7 @@ import { DepthDirective } from './cinematic';
         height: 64px;
         transform-style: preserve-3d;
         animation: cube 16s linear infinite;
+        animation-play-state: paused;
       }
       .cube i {
         position: absolute;
@@ -135,7 +138,6 @@ import { DepthDirective } from './cinematic';
         font-style: normal;
         border: 1px solid rgba(255, 255, 255, 0.35);
         background: rgba(129, 140, 248, 0.2);
-        backdrop-filter: blur(2px);
       }
       .cube i:nth-child(1) {
         transform: translateZ(32px);
@@ -157,41 +159,27 @@ import { DepthDirective } from './cinematic';
       }
       .orb {
         display: block;
-        width: 46px;
-        height: 46px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         background: radial-gradient(circle at 30% 30%, #fff, #a5b4fc 40%, #6366f1);
-        box-shadow: 0 0 40px rgba(129, 140, 248, 0.7);
-        animation: bob 5s ease-in-out infinite;
+        box-shadow: 0 0 30px rgba(129, 140, 248, 0.6);
       }
       .ring {
         display: block;
-        width: 92px;
-        height: 92px;
+        width: 90px;
+        height: 90px;
         border-radius: 50%;
-        border: 3px solid rgba(255, 255, 255, 0.35);
+        border: 3px solid rgba(255, 255, 255, 0.3);
         transform: rotateX(70deg);
-        animation: ring 9s linear infinite;
+      }
+      /* animations run only while the mouse is over the header: no constant GPU work */
+      .stage:hover .cube {
+        animation-play-state: running;
       }
       @keyframes cube {
         to {
           transform: rotateX(360deg) rotateY(360deg);
-        }
-      }
-      @keyframes ring {
-        to {
-          transform: rotateX(70deg) rotateZ(360deg);
-        }
-      }
-      @keyframes bob {
-        50% {
-          transform: translateY(-8px);
-        }
-      }
-      @keyframes stageIn {
-        from {
-          opacity: 0;
-          transform: perspective(1200px) rotateX(-10deg) translateY(-20px);
         }
       }
       @media (max-width: 900px) {
@@ -370,83 +358,21 @@ export class SwitchComponent {
 @Component({
   selector: 'app-aurora',
   standalone: true,
-  template: `<div class="a" aria-hidden="true">
-    <i></i><i></i><i></i>
-    <div class="floor"></div>
-  </div>`,
+  template: `<div class="a" aria-hidden="true"></div>`,
   styles: [
     `
       .a {
         position: fixed;
         inset: 0;
         z-index: -1;
-        overflow: hidden;
         pointer-events: none;
-      }
-      i {
-        position: absolute;
-        width: 46vmax;
-        height: 46vmax;
-        border-radius: 50%;
-        filter: blur(90px);
-        opacity: 0.35;
-        animation: drift 24s ease-in-out infinite alternate;
-      }
-      .floor {
-        position: fixed;
-        left: -30%;
-        right: -30%;
-        bottom: -8vh;
-        height: 52vh;
-        transform: perspective(520px) rotateX(62deg);
-        transform-origin: center bottom;
-        pointer-events: none;
-        opacity: 0.5;
-        background-image: linear-gradient(rgba(99, 102, 241, 0.22) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(99, 102, 241, 0.22) 1px, transparent 1px);
-        background-size: 60px 60px;
-        -webkit-mask-image: linear-gradient(to top, #000, transparent 90%);
-        mask-image: linear-gradient(to top, #000, transparent 90%);
-        animation: grid 6s linear infinite;
-      }
-      @keyframes grid {
-        to {
-          background-position: 0 60px;
-        }
-      }
-      i:nth-child(1) {
-        left: -10vmax;
-        top: -12vmax;
-        background: #c7d2fe;
-      }
-      i:nth-child(2) {
-        right: -14vmax;
-        top: 20vmax;
-        background: #fbcfe8;
-        animation-duration: 30s;
-        animation-delay: -8s;
-      }
-      i:nth-child(3) {
-        left: 25vw;
-        bottom: -22vmax;
-        background: #bae6fd;
-        animation-duration: 36s;
-        animation-delay: -14s;
-      }
-      @keyframes drift {
-        to {
-          transform: translate3d(8vmax, 6vmax, 0) scale(1.15);
-        }
-      }
-      @media (max-width: 700px) {
-        i {
-          filter: blur(60px);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        i {
-          animation: none;
-        }
+        background: radial-gradient(
+            60vmax 60vmax at 0% 0%,
+            rgba(199, 210, 254, 0.55),
+            transparent 60%
+          ),
+          radial-gradient(50vmax 50vmax at 100% 40%, rgba(251, 207, 232, 0.45), transparent 60%),
+          radial-gradient(55vmax 55vmax at 30% 100%, rgba(186, 230, 253, 0.5), transparent 60%);
       }
     `,
   ],

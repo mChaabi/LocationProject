@@ -5,7 +5,7 @@ import com.example.locationBackEnd.repository.MediaFileRepository;
 import com.example.locationBackEnd.repository.UserRepository;
 import com.example.locationBackEnd.security.Authz;
 import com.example.locationBackEnd.service.*;
-import jakarta.annotation.Resource;
+import org.springframework.core.io.Resource;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;

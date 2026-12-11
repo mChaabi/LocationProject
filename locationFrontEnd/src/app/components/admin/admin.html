@@ -1,18 +1,102 @@
 <div class="admin">
   <app-admin-sidebar [active]="tab()" (pick)="tab.set($any($event))" />
 
-  <main>
+  <div class="content" [style.--a1]="tone().a1" [style.--a2]="tone().a2">
     @for (t of [tab()]; track t) {
       <div class="pane3d">
         @switch ($any(tab())) {
           @case ('dashboard') { <app-admin-dashboard (go)="tab.set($any($event))" /> }
-          @case ('reservations') { <!-- your existing reservations block --> }
-          @case ('cars') { <!-- your existing cars block --> }
+
+          @case ('reservations') {
+            <app-tab-stage icon="📅" title="Réservations" subtitle="Acceptez, annulez et ouvrez le dossier de chaque client" />
+            <div class="table">
+              @for (r of reservations(); track r.id; let i = $index) {
+                <div class="row" [style.--i]="i">
+                  <div class="grow">
+                    <b>{{ r.carName }}</b>
+                    <small>{{ r.dateDebut }} → {{ r.dateFin }}</small>
+                    @if (r.extras) { <small>➕ {{ r.extras }}</small> }
+                    @if (r.promoCode) { <small>🏷️ {{ r.promoCode }}</small> }
+                  </div>
+                  <b>{{ r.prixTotal }}€</b>
+                  <span class="pill" [class]="'pill ' + r.statut">{{ r.statut.replace('_', ' ') }}</span>
+                  <button class="ghost" title="Dossier" (click)="file.set(r)">📁</button>
+                  @if (r.statut === 'en_attente') { <button class="ghost" (click)="setStatus(r, 'confirmee')">✅</button> }
+                  @if (r.statut !== 'annulee') { <button class="ghost red" (click)="setStatus(r, 'annulee')">✖</button> }
+                </div>
+              } @empty { <p class="empty">Aucune réservation.</p> }
+            </div>
+          }
+
+          @case ('cars') {
+            <app-tab-stage icon="🚗" title="Voitures" subtitle="Votre flotte, ses photos et sa disponibilité">
+              <button class="btn" (click)="openForm()">＋ Ajouter</button>
+            </app-tab-stage>
+            <div class="table">
+              @for (c of cars(); track c.id; let i = $index) {
+                <div class="row" [style.--i]="i">
+                  <img [src]="c.imageUrL || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='" alt="">
+                  <div class="grow"><b>{{ c.marque }} {{ c.modele }}</b><small>{{ c.typeBoite }} · {{ c.annee }}</small></div>
+                  <b>{{ c.prixJournalier }}€</b>
+                  <button class="pill" [class.ok]="c.disponible" (click)="toggle(c)">{{ c.disponible ? 'Disponible' : 'Indisponible' }}</button>
+                  <button class="ghost" (click)="mediaCar.set(c)" title="Photos">📷</button>
+                  <button class="ghost" (click)="openForm(c)">✏️</button>
+                  <button class="ghost red" (click)="remove(c)">🗑️</button>
+                </div>
+              }
+            </div>
+          }
+
           @case ('fiches') { <app-admin-car-sheets /> }
           @case ('options') { <app-admin-options /> }
-          @case ('promos') { <!-- your existing promotions block --> }
-          @case ('clients') { <!-- your existing clients block --> }
-          @case ('agency') { <!-- your existing agency block --> }
+
+          @case ('promos') {
+            <app-tab-stage icon="🏷️" title="Promotions" subtitle="Codes promo et règles de réduction" />
+            <form class="promoform" [formGroup]="promoForm" (ngSubmit)="addPromo()">
+              <input formControlName="code" placeholder="CODE10">
+              <input type="number" formControlName="percent" placeholder="%">
+              <input type="date" formControlName="expiresAt" title="Date d'expiration (optionnel)">
+              <input type="number" formControlName="maxUses" placeholder="Usages max (0 = illimité)">
+              <button class="btn" [disabled]="promoForm.invalid">+ Créer</button>
+            </form>
+            @if (promoError()) { <p class="err">{{ promoError() }}</p> }
+            <div class="table">
+              @for (p of promos(); track p.id; let i = $index) {
+                <div class="row" [style.--i]="i">
+                  <div class="grow"><b>{{ p.code }}</b>
+                    <small>−{{ p.percent }}% · {{ p.uses }}{{ p.maxUses ? '/' + p.maxUses : '' }} utilisation(s){{ p.expiresAt ? ' · expire le ' + p.expiresAt : '' }}</small></div>
+                  <button class="pill" [class.ok]="p.active" (click)="togglePromo(p)">{{ p.active ? 'Actif' : 'Inactif' }}</button>
+                  <button class="ghost red" (click)="removePromo(p)">🗑️</button>
+                </div>
+              } @empty { <p class="empty">Aucun code promo.</p> }
+            </div>
+
+            <div class="bar sub"><h2>Règles de réduction</h2></div>
+            <p class="note">Plafond cumulé (fidélité + durée + promo) : <b>{{ maxRate() }}%</b></p>
+            <form class="promoform rule" [formGroup]="ruleForm" (ngSubmit)="addRule()">
+              <select formControlName="kind"><option value="LOYALTY">Fidélité</option><option value="DURATION">Durée</option></select>
+              <input formControlName="name" placeholder="Nom (ex. Platinum)">
+              <input type="number" formControlName="threshold" placeholder="Seuil">
+              <input type="number" formControlName="rate" placeholder="%">
+              <button class="btn" [disabled]="ruleForm.invalid">+ Ajouter</button>
+            </form>
+            <div class="table">
+              @for (r of rules(); track r.id; let i = $index) {
+                <div class="row" [style.--i]="i">
+                  <span class="pill kind">{{ r.kind === 'LOYALTY' ? 'Fidélité' : 'Durée' }}</span>
+                  <div class="grow"><b>{{ r.name }}</b></div>
+                  <label class="mini">{{ r.kind === 'LOYALTY' ? 'Locations ≥' : 'Jours ≥' }}
+                    <input type="number" [value]="r.threshold" (change)="updateRule(r, { threshold: +$any($event.target).value })"></label>
+                  <label class="mini">Remise %
+                    <input type="number" [value]="r.rate" (change)="updateRule(r, { rate: +$any($event.target).value })"></label>
+                  <button class="ghost red" (click)="removeRule(r)">🗑️</button>
+                </div>
+              }
+            </div>
+          }
+
+          @case ('clients') { <app-admin-clients /> }
+          @case ('agency') { <app-admin-agency /> }
           @case ('depenses') { <app-admin-expenses /> }
           @case ('impayes') { <app-admin-payments /> }
           @case ('messages') { <app-admin-messages /> }
@@ -20,36 +104,26 @@
         }
       </div>
     }
-  </main>
+  </div>
 </div>
 
 @if (showForm()) {
-<div class="overlay" (click)="showForm.set(false)">
-  <form class="modal" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
-    <h2>{{ editingId() ? 'Modifier' : 'Ajouter' }} une voiture</h2>
-    <div class="two">
-      <input formControlName="marque" placeholder="Marque" />
-      <input formControlName="modele" placeholder="Modèle" />
-      <select formControlName="typeBoite">
-        <option value="automatique">Automatique</option>
-        <option value="manuelle">Manuelle</option>
-      </select>
-      <input formControlName="couleur" placeholder="Couleur" />
-      <input type="number" formControlName="annee" placeholder="Année" />
-      <input type="number" formControlName="prixJournalier" placeholder="Prix / jour" />
-    </div>
-    <input formControlName="imageUrL" placeholder="URL de l'image" />
-    <label class="chk"><input type="checkbox" formControlName="disponible" /> Disponible</label>
-    <button class="btn" [disabled]="form.invalid">Enregistrer</button>
-  </form>
-  @if (mediaCar(); as mc) {
-  <app-car-media [car]="mc" (closed)="mediaCar.set(null)" />
-  } @if (file(); as f) {
-  <app-reservation-file
-    [reservation]="f"
-    (closed)="file.set(null)"
-    (changed)="loadReservations()"
-  />
-  }
-</div>
+  <div class="overlay" (click)="showForm.set(false)">
+    <form class="modal" [formGroup]="form" (ngSubmit)="save()" (click)="$event.stopPropagation()">
+      <h2>{{ editingId() ? 'Modifier' : 'Ajouter' }} une voiture</h2>
+      <div class="two">
+        <input formControlName="marque" placeholder="Marque">
+        <input formControlName="modele" placeholder="Modèle">
+        <select formControlName="typeBoite"><option value="automatique">Automatique</option><option value="manuelle">Manuelle</option></select>
+        <input formControlName="couleur" placeholder="Couleur">
+        <input type="number" formControlName="annee" placeholder="Année">
+        <input type="number" formControlName="prixJournalier" placeholder="Prix / jour">
+      </div>
+      <input formControlName="imageUrL" placeholder="URL de l'image">
+      <label class="chk"><input type="checkbox" formControlName="disponible"> Disponible</label>
+      <button class="btn" [disabled]="form.invalid">Enregistrer</button>
+    </form>
+  </div>
 }
+@if (mediaCar(); as mc) { <app-car-media [car]="mc" (closed)="mediaCar.set(null)" /> }
+@if (file(); as f) { <app-reservation-file [reservation]="f" (closed)="file.set(null)" (changed)="loadReservations()" /> }
