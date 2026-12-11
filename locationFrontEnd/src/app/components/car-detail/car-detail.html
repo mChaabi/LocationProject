@@ -1,131 +1,146 @@
-@switch (state()) {
-  @case ('loading') {
-    <div class="page">
-      <div class="skeleton" style="height:460px"></div>
-    </div>
-  }
-  @case ('missing') {
-    <div class="page empty">
-      <div>🔍</div>
-      <h2>Voiture introuvable</h2>
-      <a routerLink="/cars" class="btn">Voir le catalogue</a>
-    </div>
-  }
-  @case ('error') {
-    <div class="page empty">
-      <div>📡</div>
-      <h2>Chargement impossible</h2>
-      <a routerLink="/cars" class="btn">Retour</a>
-    </div>
-  }
-  @case ('ready') {
-    @if (car(); as c) {
-      <div class="page">
-        <a routerLink="/cars" class="back">← Toutes les voitures</a>
-        <div class="layout">
-          <div class="main">
-            <div class="hero" (click)="photos().length && zoom.set(true)" appCine="zoom">
-              @for (p of photos(); track p; let i = $index) {
-                <img [src]="p" alt="" [class.on]="i === idx()" (error)="$any($event.target).remove()">
-              }
-              @if (!photos().length) {
-                <div class="ph">{{ c.marque[0] }}</div>
-              }
-              <span class="badge" [class.off]="!c.disponible">
-                {{ c.disponible ? 'Disponible' : 'Indisponible' }}
-              </span>
-              @if (photos().length > 1) {
-                <button type="button" class="arrow l" (click)="prev(); $event.stopPropagation()" aria-label="Photo précédente">‹</button>
-                <button type="button" class="arrow r" (click)="next(); $event.stopPropagation()" aria-label="Photo suivante">›</button>
-                <span class="count">{{ idx() + 1 }} / {{ photos().length }}</span>
-              }
-              @if (photos().length) {
-                <span class="expand">⤢ Agrandir</span>
-              }
-            </div>
-
-            @if (photos().length > 1) {
-              <div class="thumbs">
-                @for (p of photos(); track p; let i = $index) {
-                  <button type="button" [class.on]="i === idx()" (click)="idx.set(i)">
-                    <img [src]="p" alt="">
-                  </button>
-                }
-              </div>
-            }
-
-            <header class="head" appCine="up">
-              <small>{{ c.marque }}</small>
-              <h1>{{ c.modele }}</h1>
-              <div class="chips">
-                <span>⚙️ {{ c.typeBoite }}</span>
-                <span>🎨 {{ c.couleur }}</span>
-                <span>📅 {{ c.annee }}</span>
-              </div>
-            </header>
-
-            <app-car-info [carId]="id" />
-          </div>
-
-          <aside class="book" appCine="right">
-            <div class="price">
-              <b>{{ c.prixJournalier }}€</b>
-              <span>/ jour</span>
-            </div>
-            <app-range-calendar
-              [carId]="id"
-              [pricePerDay]="c.prixJournalier"
-              [compact]="true"
-              [(start)]="start"
-              [(end)]="end"
-            />
-            <ul class="lines">
-              <li>
-                <span>🛡️ Assurance de base</span>
-                <b>Incluse</b>
-              </li>
-              @if (nights()) {
-                <li>
-                  <span>{{ c.prixJournalier }}€ × {{ nights() }} jour(s)</span>
-                  <b>{{ total() }} €</b>
-                </li>
-              }
-            </ul>
-            <button type="button" class="cta btn" [disabled]="!c.disponible" (click)="book()">
-              {{ start() && end() ? 'Réserver maintenant' : 'Réserver cette voiture' }}
-            </button>
-            <small class="note">Aucun paiement maintenant. Annulation gratuite avant le départ.</small>
-          </aside>
-        </div>
+@switch (state()) { @case ('loading') {
+<div class="cover" aria-hidden="true">
+  @if (photos()[idx()]; as src) { <img [src]="src" alt="" /> }
+</div>
+<div class="page">
+  <div class="skeleton" style="height: 460px"></div>
+</div>
+} @case ('missing') {
+<div class="page empty">
+  <div>🔍</div>
+  <h2>Voiture introuvable</h2>
+  <a routerLink="/cars" class="btn">Voir le catalogue</a>
+</div>
+} @case ('error') {
+<div class="page empty">
+  <div>📡</div>
+  <h2>Chargement impossible</h2>
+  <a routerLink="/cars" class="btn">Retour</a>
+</div>
+} @case ('ready') { @if (car(); as c) {
+<div class="page">
+  <a routerLink="/cars" class="back">← Toutes les voitures</a>
+  <div class="layout">
+    <div class="main">
+      <div class="cover" aria-hidden="true">
+        @if (photos()[idx()]; as src) { <img [src]="src" alt="" /> }
+      </div>
+      <div class="hero" (click)="photos().length && zoom.set(true)" appCine="zoom">
+        @for (p of photos(); track p; let i = $index) {
+        <img [src]="p" alt="" [class.on]="i === idx()" (error)="$any($event.target).remove()" />
+        } @if (!photos().length) {
+        <div class="ph">{{ c.marque[0] }}</div>
+        }
+        <span class="badge" [class.off]="!c.disponible">
+          {{ c.disponible ? 'Disponible' : 'Indisponible' }}
+        </span>
+        @if (photos().length > 1) {
+        <button
+          type="button"
+          class="arrow l"
+          (click)="prev(); $event.stopPropagation()"
+          aria-label="Photo précédente"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          class="arrow r"
+          (click)="next(); $event.stopPropagation()"
+          aria-label="Photo suivante"
+        >
+          ›
+        </button>
+        <span class="count">{{ idx() + 1 }} / {{ photos().length }}</span>
+        } @if (photos().length) {
+        <span class="expand">⤢ Agrandir</span>
+        }
       </div>
 
-      <div class="mbar">
-        <div>
-          <small>{{ nights() ? nights() + ' jour(s)' : 'À partir de' }}</small>
-          <b>{{ total() ?? c.prixJournalier }}€</b>
-        </div>
-        <button type="button" class="btn" [disabled]="!c.disponible" (click)="book()">Réserver</button>
+      @if (photos().length > 1) {
+      <div class="thumbs">
+        @for (p of photos(); track p; let i = $index) {
+        <button type="button" [class.on]="i === idx()" (click)="idx.set(i)">
+          <img [src]="p" alt="" />
+        </button>
+        }
       </div>
-
-      @if (zoom()) {
-        <div class="lb" (click)="zoom.set(false)" (touchstart)="swipeStart($event)" (touchend)="swipeEnd($event)">
-          <button type="button" class="x" (click)="zoom.set(false)" aria-label="Fermer">✕</button>
-          @if (photos().length > 1) {
-            <button type="button" class="a l" (click)="prev(); $event.stopPropagation()">‹</button>
-          }
-          <img [src]="photos()[idx()]" alt="" (click)="$event.stopPropagation()">
-          @if (photos().length > 1) {
-            <button type="button" class="a r" (click)="next(); $event.stopPropagation()">›</button>
-          }
-          <div class="strip" (click)="$event.stopPropagation()">
-            @for (p of photos(); track p; let i = $index) {
-              <button type="button" [class.on]="i === idx()" (click)="idx.set(i)">
-                <img [src]="p" alt="">
-              </button>
-            }
-          </div>
-        </div>
       }
-    }
+
+      <header class="head" appCine="up">
+        <small>{{ c.marque }}</small>
+        <h1>{{ c.modele }}</h1>
+        <div class="chips">
+          <span>⚙️ {{ c.typeBoite }}</span>
+          <span>🎨 {{ c.couleur }}</span>
+          <span>📅 {{ c.annee }}</span>
+        </div>
+      </header>
+
+      <app-car-info [carId]="id" />
+    </div>
+
+    <aside class="book" appCine="right">
+      <div class="price">
+        <b>{{ c.prixJournalier }}€</b>
+        <span>/ jour</span>
+      </div>
+      <app-range-calendar
+        [carId]="id"
+        [pricePerDay]="c.prixJournalier"
+        [compact]="true"
+        [(start)]="start"
+        [(end)]="end"
+      />
+      <ul class="lines">
+        <li>
+          <span>🛡️ Assurance de base</span>
+          <b>Incluse</b>
+        </li>
+        @if (nights()) {
+        <li>
+          <span>{{ c.prixJournalier }}€ × {{ nights() }} jour(s)</span>
+          <b>{{ total() }} €</b>
+        </li>
+        }
+      </ul>
+      <button type="button" class="cta btn" [disabled]="!c.disponible" (click)="book()">
+        {{ start() && end() ? 'Réserver maintenant' : 'Réserver cette voiture' }}
+      </button>
+      <small class="note">Aucun paiement maintenant. Annulation gratuite avant le départ.</small>
+    </aside>
+  </div>
+</div>
+
+<div class="mbar">
+  <div>
+    <small>{{ nights() ? nights() + ' jour(s)' : 'À partir de' }}</small>
+    <b>{{ total() ?? c.prixJournalier }}€</b>
+  </div>
+  <button type="button" class="btn" [disabled]="!c.disponible" (click)="book()">Réserver</button>
+</div>
+
+@if (zoom()) {
+<div
+  class="lb"
+  (click)="zoom.set(false)"
+  (touchstart)="swipeStart($event)"
+  (touchend)="swipeEnd($event)"
+>
+  <button type="button" class="x" (click)="zoom.set(false)" aria-label="Fermer">✕</button>
+  @if (photos().length > 1) {
+  <button type="button" class="a l" (click)="prev(); $event.stopPropagation()">‹</button>
   }
-}
+  <img [src]="photos()[idx()]" alt="" (click)="$event.stopPropagation()" />
+  @if (photos().length > 1) {
+  <button type="button" class="a r" (click)="next(); $event.stopPropagation()">›</button>
+  }
+  <div class="strip" (click)="$event.stopPropagation()">
+    @for (p of photos(); track p; let i = $index) {
+    <button type="button" [class.on]="i === idx()" (click)="idx.set(i)">
+      <img [src]="p" alt="" />
+    </button>
+    }
+  </div>
+</div>
+} } } }

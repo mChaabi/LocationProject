@@ -2,6 +2,7 @@ import { Component, OnInit, computed, effect, inject, signal } from '@angular/co
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CarService } from '../../services/car-service';
 import { ReservationService } from '../../services/reservation-service';
+import { AuthService } from '../../services/auth-service';
 import { Car } from '../../models/car';
 import { OptionService } from '../../services/option';
 import { ExtraOption } from '../../models/ExtraOption';
@@ -23,6 +24,7 @@ import { AdminStaffComponent } from './admin-staff';
 import { AdminPaymentsComponent } from './admin-payments';
 import { AdminOptionsComponent } from './admin-options';
 import { TabStageComponent } from '../../shared/ui3d';
+import { can } from '../../shared/perm';
 
 @Component({
   selector: 'app-admin',
@@ -48,6 +50,7 @@ import { TabStageComponent } from '../../shared/ui3d';
   styleUrl: './admin.css',
 })
 export class AdminComponent implements OnInit {
+  private auth = inject(AuthService);
   private carService = inject(CarService);
   private resService = inject(ReservationService);
 
@@ -125,6 +128,18 @@ export class AdminComponent implements OnInit {
     disponible: true,
   });
 
+  NEED: Record<string, string> = {
+    reservations: 'MANAGE_RESERVATIONS',
+    clients: 'MANAGE_RESERVATIONS',
+    messages: 'MANAGE_MESSAGES',
+    cars: 'MANAGE_CARS',
+    fiches: 'MANAGE_CARS',
+    options: 'MANAGE_CARS',
+    depenses: 'MANAGE_MAINTENANCE',
+    impayes: 'MANAGE_PAYMENTS',
+  };
+  OWNER = ['promos', 'equipe', 'agency'];
+
   promoForm = this.fb.nonNullable.group({
     code: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9_-]{3,20}$/)]],
     percent: [10, [Validators.min(1), Validators.max(50)]],
@@ -155,11 +170,11 @@ export class AdminComponent implements OnInit {
   constructor() {
     // if you already have a constructor, add the two effects inside it
     effect(() => {
-      const q = this.qp(),
-        t = q?.get('tab'),
-        o = q?.get('open');
-      if (t) this.tab.set(t as any);
-      if (o) this.pendingOpen.set(+o);
+      const t = this.tab(),
+        u = this.auth.currentUser();
+      if (!u) return;
+      const denied = this.OWNER.includes(t) ? u.role !== 'admin' : !!this.NEED[t] && !can(u, this.NEED[t]);
+      if (denied) this.tab.set('dashboard');
     });
     effect(() => {
       const id = this.pendingOpen(),

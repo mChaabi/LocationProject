@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { apiError } from '../../shared/api-error';
-import { TiltDirective } from '../../shared/cinematic';
 import { PERMS } from '../../shared/perm';
 import { Modal3dComponent, SwitchComponent, TabStageComponent } from '../../shared/ui3d';
 
@@ -25,13 +24,7 @@ const PRESETS = [
 @Component({
   selector: 'app-admin-staff',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    TabStageComponent,
-    Modal3dComponent,
-    SwitchComponent,
-    TiltDirective,
-  ],
+  imports: [ReactiveFormsModule, TabStageComponent, Modal3dComponent, SwitchComponent],
   template: ` <app-tab-stage
       icon="🛡️"
       title="Équipe et droits"
@@ -39,7 +32,8 @@ const PRESETS = [
     >
       <button type="button" class="ui-btn" (click)="openNew()">＋ Ajouter un collaborateur</button>
     </app-tab-stage>
-    <div class="crown ui-card" appSpot>
+
+    <div class="crown ui-card">
       <span>👑</span>
       <div>
         <b>Vous êtes le propriétaire</b
@@ -106,60 +100,7 @@ const PRESETS = [
       </div>
       }
     </div>
-    @for (s of staff(); track s.id; let i = $index) {
-    <article class="ui-card st3" appSpot [style.--i]="i">
-      <header>
-        <div class="ring" [style.--p]="pct(s)">
-          <span class="av">{{ ini(s) }}</span>
-        </div>
-        <div class="grow">
-          <b>{{ s.prenom }} {{ s.nom }}</b
-          ><small>{{ s.email }}</small
-          ><em class="ui-pill">{{ s.permissions.length }} / {{ perms.length }} droits</em>
-        </div>
-        @if (delId() === s.id) {
-        <button type="button" class="ui-btn red sm" (click)="remove(s)">Supprimer ?</button
-        ><button type="button" class="ui-btn ghost sm" (click)="delId.set(null)">Non</button> }
-        @else {
-        <button type="button" class="ui-btn ghost sm" (click)="delId.set(s.id)">🗑️</button> }
-      </header>
-      <div class="ui-chips pre">
-        @for (p of presets; track p.l) {
-        <button type="button" class="ui-chip" (click)="apply(s, p.p)">{{ p.l }}</button> }
-      </div>
-      <div class="tiles">
-        @for (p of perms; track p.key) {
-        <button
-          type="button"
-          class="perm3"
-          [class.on]="has(s, p.key)"
-          [disabled]="busy() === s.id"
-          (click)="toggle(s, p.key, !has(s, p.key))"
-        >
-          <span class="pi">{{ p.icon }}</span
-          ><b>{{ p.label }}</b
-          ><small>{{ p.desc }}</small
-          ><i class="chk">{{ has(s, p.key) ? '✓' : '' }}</i>
-        </button>
-        }
-      </div>
-      <div class="sees">
-        <small>Dans son menu, il verra</small>
-        <div class="ui-chips">
-          @for (m of sees(s); track m) { <span class="ui-pill">{{ m }}</span> }
-        </div>
-      </div>
-      @if (saved() === s.id) {
-      <p class="saved">✓ Enregistré. Actif à la prochaine connexion.</p>
-      }
-    </article>
-    } @empty {
-    <div class="ui-empty">
-      <div>👥</div>
-      <p>Aucun collaborateur pour le moment.</p>
-      <button type="button" class="ui-btn" (click)="openNew()">Ajouter le premier</button>
-    </div>
-    } @if (error()) {
+    @if (error()) {
     <p class="ui-err">{{ error() }}</p>
     } @if (modal()) {
     <app-modal3d title="Nouveau collaborateur" width="560px" (closed)="modal.set(false)">
@@ -214,37 +155,6 @@ const PRESETS = [
     }`,
   styles: [
     `
-      header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      .grow {
-        flex: 1;
-        min-width: 0;
-      }
-      header small {
-        display: block;
-        color: var(--muted);
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .av {
-        width: 48px;
-        height: 48px;
-        flex: none;
-        display: grid;
-        place-items: center;
-        border-radius: 16px;
-        background: linear-gradient(135deg, #6366f1, #a855f7);
-        color: #fff;
-        font: 700 0.9rem 'Inter';
-        box-shadow: 0 10px 22px rgba(99, 102, 241, 0.4);
-      }
-      .pre .ui-chip {
-        padding: 6px 11px;
-        font-size: 0.7rem;
-      }
       .crown {
         display: flex;
         align-items: center;
@@ -254,28 +164,22 @@ const PRESETS = [
       }
       .crown span {
         font-size: 1.8rem;
-        animation: bob 3s ease-in-out infinite;
       }
       .crown small {
         display: block;
         color: var(--muted);
       }
-      @keyframes bob {
-        50% {
-          transform: translateY(-4px) rotate(-6deg);
-        }
-      }
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
         gap: 20px;
         align-items: start;
       }
       .st3 {
         display: grid;
         gap: 14px;
-        animation: fadeUp 0.6s var(--ease) backwards;
-        animation-delay: calc(var(--i) * 90ms);
+        animation: fadeUp 0.5s var(--ease) backwards;
+        animation-delay: calc(var(--i) * 80ms);
       }
       header {
         display: flex;
@@ -316,27 +220,6 @@ const PRESETS = [
       .pre .ui-chip {
         padding: 6px 11px;
         font-size: 0.7rem;
-      }
-
-      .perm3 b {
-        font-size: 0.82rem;
-      }
-      .perm3 small {
-        color: var(--muted);
-        font-size: 0.68rem;
-        line-height: 1.35;
-      }
-      .perm3.on {
-        background: linear-gradient(135deg, #ecfdf5, #d1fae5);
-        border-color: #34d399;
-        box-shadow: 0 14px 30px rgba(16, 185, 129, 0.25);
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
-        gap: 20px;
-        align-items: start;
       }
       ul {
         list-style: none;
@@ -383,15 +266,6 @@ const PRESETS = [
         font-size: 1.2rem;
         box-shadow: var(--shadow);
       }
-      @media (max-width: 640px) {
-        .grid {
-          grid-template-columns: minmax(0, 1fr);
-        }
-      }
-      .on .chk {
-        background: #10b981;
-        transform: scale(1.12);
-      }
       .sees small {
         display: block;
         margin-bottom: 6px;
@@ -403,41 +277,6 @@ const PRESETS = [
         color: #047857;
         font-size: 0.8rem;
         font-weight: 600;
-        animation: fadeUp 0.3s var(--ease);
-      }
-      @media (max-width: 640px) {
-        .grid {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .tiles {
-          grid-template-columns: 1fr;
-        }
-      }
-      li:hover {
-        transform: translateX(4px);
-      }
-      li.on {
-        background: #ecfdf5;
-      }
-      li > div {
-        flex: 1;
-        min-width: 0;
-      }
-      li b {
-        display: block;
-        font-size: 0.85rem;
-      }
-      li small {
-        color: var(--muted);
-        font-size: 0.72rem;
-        line-height: 1.35;
-      }
-      .saved {
-        margin: 0;
-        color: #047857;
-        font-size: 0.8rem;
-        font-weight: 600;
-        animation: fadeUp 0.3s var(--ease);
       }
       form {
         display: grid;
@@ -449,6 +288,11 @@ const PRESETS = [
       }
       .pw .ui-in {
         flex: 1;
+      }
+      @media (max-width: 640px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
     `,
   ],
@@ -479,10 +323,12 @@ export class AdminStaffComponent implements OnInit {
     this.load();
   }
   load() {
-    this.http.get<Staff[]>(this.api).subscribe({
-      next: (l) => this.staff.set(l),
-      error: (e) => this.error.set(apiError(e, 'Chargement impossible')),
-    });
+    this.http
+      .get<Staff[]>(this.api)
+      .subscribe({
+        next: (l) => this.staff.set(l),
+        error: (e) => this.error.set(apiError(e, 'Chargement impossible')),
+      });
   }
   ini(s: Staff) {
     return ((s.prenom[0] ?? '') + (s.nom[0] ?? '')).toUpperCase();
@@ -493,6 +339,21 @@ export class AdminStaffComponent implements OnInit {
   same(a: string[], b: string[]) {
     return a.length === b.length && b.every((x) => a.includes(x));
   }
+  pct(s: Staff) {
+    return Math.round((100 * s.permissions.length) / this.perms.length);
+  }
+  sees(s: Staff): string[] {
+    const p = new Set(s.permissions),
+      out = ['📊 Tableau de bord'];
+    if (p.has('MANAGE_RESERVATIONS')) out.push('📅 Réservations', '👥 Clients');
+    if (p.has('MANAGE_MESSAGES')) out.push('💬 Messages');
+    if (p.has('MANAGE_CARS')) out.push('🚗 Voitures', '📋 Fiches', '➕ Options');
+    if (p.has('MANAGE_MAINTENANCE')) out.push('🔧 Dépenses');
+    if (p.has('MANAGE_PAYMENTS')) out.push('💳 Impayés');
+    if (p.has('VIEW_FINANCES')) out.push('📈 Chiffres financiers');
+    if (p.has('MANAGE_CONTRACTS')) out.push('📄 Contrats');
+    return out;
+  }
 
   toggle(s: Staff, key: string, on: boolean) {
     this.save(s, on ? [...s.permissions, key] : s.permissions.filter((p) => p !== key));
@@ -502,7 +363,7 @@ export class AdminStaffComponent implements OnInit {
   }
   private save(s: Staff, perms: string[]) {
     const before = s.permissions;
-    this.staff.update((l) => l.map((x) => (x.id === s.id ? { ...x, permissions: perms } : x))); // instant feedback
+    this.staff.update((l) => l.map((x) => (x.id === s.id ? { ...x, permissions: perms } : x)));
     this.busy.set(s.id);
     this.error.set('');
     this.http.put<Staff>(`${this.api}/${s.id}/permissions`, perms).subscribe({
@@ -518,22 +379,6 @@ export class AdminStaffComponent implements OnInit {
         this.error.set(apiError(e, 'Modification impossible'));
       },
     });
-  }
-
-  sees(s: Staff): string[] {
-    const p = new Set(s.permissions),
-      out = ['📊 Tableau de bord'];
-    if (p.has('MANAGE_RESERVATIONS')) out.push('📅 Réservations', '👥 Clients');
-    if (p.has('MANAGE_MESSAGES')) out.push('💬 Messages');
-    if (p.has('MANAGE_CARS')) out.push('🚗 Voitures', '📋 Fiches', '➕ Options');
-    if (p.has('MANAGE_MAINTENANCE')) out.push('🔧 Dépenses');
-    if (p.has('MANAGE_PAYMENTS')) out.push('💳 Impayés');
-    if (p.has('VIEW_FINANCES')) out.push('📈 Chiffres financiers');
-    if (p.has('MANAGE_CONTRACTS')) out.push('📄 Contrats');
-    return out;
-  }
-  pct(s: Staff) {
-    return Math.round((100 * s.permissions.length) / this.perms.length);
   }
 
   openNew() {

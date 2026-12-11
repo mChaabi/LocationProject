@@ -1,35 +1,60 @@
 <section class="hero">
-  <div class="container">
-    <span class="kicker">À propos</span>
-    <h1>Plus qu’une location, une <em>expérience</em></h1>
-    <p>AutoDrive redéfinit les standards de la mobilité premium.</p>
-  </div>
+  <span class="eyebrow">À PROPOS</span>
+  <h1>Plus qu’une location,<br>une <em>expérience</em></h1>
+  <p>{{ name() }} : des voitures entretenues, des prix clairs et une réservation 100 % en ligne.</p>
 </section>
 
-<section class="section container story">
-  <div appReveal>
-    <h2 class="title">Notre <em>histoire</em></h2>
-    <p>Notre idée est simple : rendre la location de voitures accessible, transparente et entièrement numérique.</p>
-    <p>Chaque véhicule est sélectionné selon des critères stricts de sécurité et de confort, pour un voyage d’affaires comme pour un week-end.</p>
-  </div>
-  <img appReveal [style.--i]="2" src="https://images.unsplash.com/photo-1560179707-f14e90ef3623?q=80&w=800" alt="Nos bureaux">
-</section>
-
-<section class="container stats">
-  @for (s of stats; track s.label; let i = $index) {
-    <div class="stat" appReveal [style.--i]="i">
-      <b [appCounter]="s.value" [suffix]="s.suffix"></b><span>{{ s.label }}</span>
-    </div>
+<section class="stats">
+  @for (s of stats(); track s.label; let i = $index) {
+    <article class="stat" appCine="up" [cineDelay]="i * 90">
+      <b [appCount]="s.value" [countFmt]="fmt">0</b>
+      <span>{{ s.label }}</span>
+    </article>
   }
 </section>
 
-<section class="section container center">
-  <h2 class="title">Nos valeurs <em>clés</em></h2>
-  <div class="values">
-    @for (v of values; track v.title; let i = $index) {
-      <div class="value" appReveal [style.--i]="i">
-        <div class="ico">{{ v.icon }}</div><h3>{{ v.title }}</h3><p>{{ v.text }}</p>
-      </div>
+<section class="story">
+  <div class="txt" appCine="left">
+    <h2>Notre <em>histoire</em></h2>
+    <p>{{ name() }} est née d’une idée simple : rendre la location de voiture <b>accessible, transparente et entièrement numérique</b>.</p>
+    <p>Chaque véhicule est sélectionné selon des critères stricts de sécurité et de confort. Vous voyez les vraies photos, les vraies disponibilités et le prix final avant de réserver.</p>
+  </div>
+  <div class="photos" appCine="right">
+    @for (c of withPhoto(); track c.id; let i = $index) {
+      <img [src]="c.imageUrL" [alt]="c.modele" [style.--i]="i" loading="lazy" (error)="$any($event.target).remove()">
     }
+  </div>
+</section>
+
+<section class="values">
+  <article class="val" appCine="up">
+    <span>🛡️</span>
+    <h3>Transparence</h3>
+    <p>Aucun frais caché : le prix affiché est le prix que vous payez.</p>
+  </article>
+  <article class="val" appCine="up" [cineDelay]="100">
+    <span>🔑</span>
+    <h3>Simplicité</h3>
+    <p>Choisissez vos dates, votre voiture, signez en ligne. C’est tout.</p>
+  </article>
+  <article class="val" appCine="up" [cineDelay]="200">
+    <span>💬</span>
+    <h3>Réponse rapide</h3>
+    <p>Une question ? Écrivez-nous sur WhatsApp, nous répondons vite.</p>
+  </article>
+</section>
+
+<section class="contact" appCine="up">
+  <div>
+    <h2>Nous <em>trouver</em></h2>
+    @if (agency()?.address) { <p>📍 {{ agency()!.address }}</p> }
+    @if (agency()?.phone) { <p>📞 {{ agency()!.phone }}</p> }
+    @if (agency()?.email) { <p>✉️ {{ agency()!.email }}</p> }
+  </div>
+  <div class="acts">
+    @if (wa(); as w) {
+      <a class="btn wa" [href]="w" target="_blank" rel="noopener">💬 Écrire sur WhatsApp</a>
+    }
+    <a class="btn" routerLink="/cars">Voir les voitures</a>
   </div>
 </section>

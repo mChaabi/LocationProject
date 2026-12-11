@@ -62,22 +62,6 @@
   </div>
 </section>
 
-<!-- FEATURED CARS -->
-@if (featured().length) {
-  <section class="section soft">
-    <div class="container center">
-      <span class="kicker">Notre flotte</span>
-      <h2 class="title">Voitures <em>à la une</em></h2>
-      <div class="featured">
-        @for (c of featured(); track c.id; let i = $index) {
-          <app-car-card appReveal [style.--i]="i" [car]="c" />
-        }
-      </div>
-      <a routerLink="/cars" class="btn more">Voir tout le catalogue</a>
-    </div>
-  </section>
-}
-
 <!-- PERKS -->
 <section class="section container center">
   <span class="kicker">Pourquoi nous</span>

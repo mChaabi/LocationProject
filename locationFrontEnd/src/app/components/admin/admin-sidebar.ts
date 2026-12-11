@@ -5,6 +5,7 @@ import { READY_TABS } from '../../shared/admin-tabs';
 import { can } from '../../shared/perm';
 import { AdminBadges } from './admin-badges';
 import { setFx } from '../../shared/perf-guard';
+import { SwitchComponent } from '../../shared/ui3d';
 
 interface Item {
   key: string;
@@ -84,7 +85,7 @@ const GROUPS: Group[] = [
 @Component({
   selector: 'app-admin-sidebar',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, SwitchComponent],
   template: ` <aside class="side" [class.collapsed]="collapsed()" [class.open]="drawer()">
       <header class="brand">
         <span class="mark">A</span>
@@ -123,9 +124,10 @@ const GROUPS: Group[] = [
       </nav>
 
       <footer class="me">
-        <button type="button" class="site" (click)="toggleFx()">
-          ⚡ <span>Animations : {{ fx() === 'lite' ? 'légères' : 'complètes' }}</span>
-        </button>
+        <div class="fxrow">
+          <span>⚡ Animations : {{ fxLite() ? 'légères' : 'complètes' }}</span
+          ><app-switch [on]="!fxLite()" (toggled)="setFxMode($event)" />
+        </div>
       </footer>
     </aside>
 
@@ -170,6 +172,24 @@ const GROUPS: Group[] = [
         background: linear-gradient(135deg, #6366f1, #a855f7);
         font: 800 1.2rem 'Inter';
         box-shadow: 0 10px 24px rgba(99, 102, 241, 0.5);
+      }
+      .fxrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        font-size: 0.8rem;
+        white-space: nowrap;
+      }
+      .collapsed .fxrow span {
+        display: none;
+      }
+      .collapsed .fxrow {
+        justify-content: center;
       }
       .bt {
         flex: 1;
@@ -507,6 +527,24 @@ export class AdminSidebarComponent implements OnInit {
     ((this.user()?.prenom?.[0] ?? '') + (this.user()?.nom?.[0] ?? '')).toUpperCase()
   );
 
+  private obs?: MutationObserver;
+  fxLite = signal(document.documentElement.dataset['fx'] === 'lite');
+
+  ngOnInit() {
+    this.badges.start();
+    // the automatic light mode can switch on after the page loaded: follow it
+    this.obs = new MutationObserver(() =>
+      this.fxLite.set(document.documentElement.dataset['fx'] === 'lite')
+    );
+    this.obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-fx'] });
+  }
+  ngOnDestroy() {
+    this.obs?.disconnect();
+  }
+  setFxMode(full: boolean) {
+    setFx(full ? 'full' : 'lite');
+  }
+
   groups = computed(() => {
     const u = this.user();
     return GROUPS.map((g) => ({
@@ -515,9 +553,6 @@ export class AdminSidebarComponent implements OnInit {
     })).filter((g) => g.items.length);
   });
 
-  ngOnInit() {
-    this.badges.start();
-  }
   ready = (it: Item) => READY_TABS.has(it.key);
   badge(it: Item): number {
     return it.badge ? this.badges[it.badge]() : 0;

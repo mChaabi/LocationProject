@@ -27,9 +27,7 @@
             <b>{{ u.prenom }} {{ u.nom }}</b
             ><small>{{ u.email }}</small>
           </div>
-          @if (auth.isAdmin()) {
-          <a routerLink="/admin" class="mi">📊 Tableau de bord</a>
-          }
+          @if (isBack()) { <a routerLink="/admin" class="mi">📊 Tableau de bord</a> }
           <a routerLink="/mon-compte" class="mi">👤 Mon compte</a>
           <a routerLink="/mes-reservations" class="mi">📅 Mes réservations</a>
           <a routerLink="/mes-documents" class="mi">🪪 Mes documents</a>
@@ -40,9 +38,7 @@
       } @else {
       <a routerLink="/login" class="login">Connexion</a>
       <a routerLink="/register" class="cta">Inscription</a>
-      } @if (auth.isAdmin()) {
-      @if (isBack()) { <app-notification-bell /> }
-      }
+      } @if (isBack()) { <app-notification-bell /> }
       <button
         class="burger"
         [class.open]="menuOpen()"
@@ -59,7 +55,7 @@
   <nav class="panel" (click)="$event.stopPropagation()">
     @for (l of links; track l.path; let i = $index) {
     <a [routerLink]="l.path" routerLinkActive="active" [style.--i]="i">{{ l.label }}</a>
-    } @if (auth.currentUser()) { @if (auth.isAdmin()) {
+    } @if (auth.currentUser()) { @if (isBack()) {
     <a routerLink="/admin" [style.--i]="4">📊 Tableau de bord</a>
     }
     <a routerLink="/mon-compte">👤 Mon compte</a>
