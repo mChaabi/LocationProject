@@ -25,6 +25,7 @@ import { AdminPaymentsComponent } from './admin-payments';
 import { AdminOptionsComponent } from './admin-options';
 import { TabStageComponent } from '../../shared/ui3d';
 import { can } from '../../shared/perm';
+import { AdminReservationsComponent } from './admin-reservations';
 
 @Component({
   selector: 'app-admin',
@@ -45,7 +46,8 @@ import { can } from '../../shared/perm';
     CarMediaComponent,
     ReservationFileComponent,
     AdminCarsComponent,
-  ],
+    AdminReservationsComponent
+],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })

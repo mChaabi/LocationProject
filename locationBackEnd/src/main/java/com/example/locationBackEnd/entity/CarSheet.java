@@ -27,6 +27,8 @@ public class CarSheet {
     // public insurance info
     private String typeAssurance;
     private Double franchise;
+    private String immatriculation;
+    private Integer kilometrage;
     // internal: never sent to clients
     private String assureur, numeroPolice;
     private LocalDate assuranceExpire, controleExpire;

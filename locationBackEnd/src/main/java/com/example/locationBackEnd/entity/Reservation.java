@@ -27,11 +27,9 @@ public class Reservation {
     private String userId;
 
     @NotNull(message = "La date de début est obligatoire")
-    @FutureOrPresent(message = "La date de début doit être aujourd'hui ou dans le futur")
     private LocalDate dateDebut;
 
     @NotNull(message = "La date de fin est obligatoire")
-    @Future(message = "La date de fin doit être dans le futur")
     private LocalDate dateFin;
 
     private LocalDateTime returnedAt;

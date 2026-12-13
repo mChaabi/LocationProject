@@ -6,47 +6,8 @@
       <div class="pane3d">
         @switch ($any(tab())) {
           @case ('dashboard') { <app-admin-dashboard (go)="tab.set($any($event))" /> }
-
-          @case ('reservations') {
-            <app-tab-stage icon="📅" title="Réservations" subtitle="Acceptez, annulez et ouvrez le dossier de chaque client" />
-            <div class="table">
-              @for (r of reservations(); track r.id; let i = $index) {
-                <div class="row" [style.--i]="i">
-                  <div class="grow">
-                    <b>{{ r.carName }}</b>
-                    <small>{{ r.dateDebut }} → {{ r.dateFin }}</small>
-                    @if (r.extras) { <small>➕ {{ r.extras }}</small> }
-                    @if (r.promoCode) { <small>🏷️ {{ r.promoCode }}</small> }
-                  </div>
-                  <b>{{ r.prixTotal }}€</b>
-                  <span class="pill" [class]="'pill ' + r.statut">{{ r.statut.replace('_', ' ') }}</span>
-                  <button class="ghost" title="Dossier" (click)="file.set(r)">📁</button>
-                  @if (r.statut === 'en_attente') { <button class="ghost" (click)="setStatus(r, 'confirmee')">✅</button> }
-                  @if (r.statut !== 'annulee') { <button class="ghost red" (click)="setStatus(r, 'annulee')">✖</button> }
-                </div>
-              } @empty { <p class="empty">Aucune réservation.</p> }
-            </div>
-          }
-
-          @case ('cars') {
-            <app-tab-stage icon="🚗" title="Voitures" subtitle="Votre flotte, ses photos et sa disponibilité">
-              <button class="btn" (click)="openForm()">＋ Ajouter</button>
-            </app-tab-stage>
-            <div class="table">
-              @for (c of cars(); track c.id; let i = $index) {
-                <div class="row" [style.--i]="i">
-                  <img [src]="c.imageUrL || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='" alt="">
-                  <div class="grow"><b>{{ c.marque }} {{ c.modele }}</b><small>{{ c.typeBoite }} · {{ c.annee }}</small></div>
-                  <b>{{ c.prixJournalier }}€</b>
-                  <button class="pill" [class.ok]="c.disponible" (click)="toggle(c)">{{ c.disponible ? 'Disponible' : 'Indisponible' }}</button>
-                  <button class="ghost" (click)="mediaCar.set(c)" title="Photos">📷</button>
-                  <button class="ghost" (click)="openForm(c)">✏️</button>
-                  <button class="ghost red" (click)="remove(c)">🗑️</button>
-                </div>
-              }
-            </div>
-          }
-
+          @case ('reservations') { <app-admin-reservations /> }
+          @case ('cars') { <app-admin-cars /> }
           @case ('fiches') { <app-admin-car-sheets /> }
           @case ('options') { <app-admin-options /> }
 

@@ -30,6 +30,7 @@ public class CarSheetService {
                        @Min(1) @Max(2000) Integer puissance, @Min(0) @Max(100000) Integer kmInclus, @Size(max = 2000) String description,
                        List<String> equipements, @Size(max = 60) String typeAssurance, @PositiveOrZero Double franchise,
                        @Size(max = 80) String assureur, @Size(max = 60) String numeroPolice,
+                       @Size(max = 20) String immatriculation, @PositiveOrZero Integer kilometrage,
                        LocalDate assuranceExpire, LocalDate controleExpire) {}
 
     public record Alert(String carId, String car, String kind, LocalDate date, long daysLeft) {}
@@ -43,7 +44,8 @@ public class CarSheetService {
 
     public Full fullView(String carId) {
         return repo.findById(carId).map(this::toFull)
-                .orElseGet(() -> new Full(null, null, null, null, null, null, null, List.of(), null, null, null, null, null, null));
+                .orElseGet(() -> new Full(null, null, null, null, null, null, null, List.of(),
+                        null, null, null, null, null, null, null, null));
     }
 
     @Transactional
@@ -51,12 +53,21 @@ public class CarSheetService {
         if (!cars.existsById(carId)) throw new EntityNotFoundException("Voiture introuvable");
         CarSheet s = repo.findById(carId).orElseGet(() -> { CarSheet n = new CarSheet(); n.setCarId(carId); return n; });
         s.setCarburant(blank(f.carburant()));
-        s.setPlaces(f.places()); s.setPortes(f.portes()); s.setBagages(f.bagages()); s.setPuissance(f.puissance()); s.setKmInclus(f.kmInclus());
+        s.setPlaces(f.places());
+        s.setPortes(f.portes());
+        s.setBagages(f.bagages());
+        s.setPuissance(f.puissance());
+        s.setKmInclus(f.kmInclus());
         s.setDescription(blank(f.description()));
         s.setEquipements(join(f.equipements()));
-        s.setTypeAssurance(blank(f.typeAssurance())); s.setFranchise(f.franchise());
-        s.setAssureur(blank(f.assureur())); s.setNumeroPolice(blank(f.numeroPolice()));
-        s.setAssuranceExpire(f.assuranceExpire()); s.setControleExpire(f.controleExpire());
+        s.setTypeAssurance(blank(f.typeAssurance()));
+        s.setFranchise(f.franchise());
+        s.setAssureur(blank(f.assureur()));
+        s.setNumeroPolice(blank(f.numeroPolice()));
+        s.setImmatriculation(blank(f.immatriculation()));
+        s.setKilometrage(f.kilometrage());
+        s.setAssuranceExpire(f.assuranceExpire());
+        s.setControleExpire(f.controleExpire());
         return toFull(repo.save(s));
     }
 
@@ -78,9 +89,10 @@ public class CarSheetService {
 
     private Full toFull(CarSheet s) {
         return new Full(s.getCarburant(), s.getPlaces(), s.getPortes(), s.getBagages(), s.getPuissance(), s.getKmInclus(), s.getDescription(),
-                split(s.getEquipements()), s.getTypeAssurance(), s.getFranchise(), s.getAssureur(), s.getNumeroPolice(),
+                split(s.getEquipements()), s.getTypeAssurance(), s.getFranchise(), s.getAssureur(), s.getNumeroPolice(), s.getImmatriculation(), s.getKilometrage(),
                 s.getAssuranceExpire(), s.getControleExpire());
     }
+
     private static String blank(String v) { return v == null || v.isBlank() ? null : v.trim(); }
     private static List<String> split(String v) { return v == null || v.isBlank() ? List.of() : Arrays.asList(v.split("\\|")); }
     private static String join(List<String> l) {
