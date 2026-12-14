@@ -875,3 +875,9 @@ html[data-fx='lite'] .ui-row:hover {
 .paper3d:hover {
   transform: perspective(1200px) rotateX(0deg) translateY(-3px);
 }
+
+
+html { scrollbar-gutter: stable; }
+html:has(.drawer-overlay, .overlay, .m3, .dlg, .lightbox, .scrim) { overflow: hidden; }
+.drawer-overlay { position: fixed !important; inset: 0 !important; z-index: 2700 !important; overscroll-behavior: contain; }
+.drawer { max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }

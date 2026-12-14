@@ -137,24 +137,12 @@ const GROUPS: Group[] = [
     }`,
   styles: [
     `
-      :host {
-        display: block;
-        position: sticky;
-        top: 96px;
-        align-self: start;
-      }
-      .side {
-        position: relative;
-        width: 278px;
-        padding: 20px 14px 14px;
-        color: #fff;
-        border-radius: 26px;
-        overflow: hidden;
-        transition: width 0.5s var(--ease-cine);
-        background: linear-gradient(180deg, #0b1220, #111a38 70%, #1a1450);
-        box-shadow: 0 30px 70px rgba(11, 18, 32, 0.45);
-        animation: slideIn 0.8s var(--ease-cine) backwards;
-      }
+      :host { display:block; }                      /* keeps the grid column; the panel itself is fixed */
+.side { position:fixed; z-index:60; top:96px; left:14px; bottom:16px; width:278px; max-height:none; padding:20px 14px 14px; color:#fff; border-radius:26px;
+  overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#334155 transparent; transition:width .5s var(--ease-cine);
+  background:linear-gradient(180deg,#0b1220,#111a38 70%,#1a1450); box-shadow:0 30px 70px rgba(11,18,32,.45); }
+.side.collapsed { width:84px; }
+    
 
       .brand {
         display: flex;

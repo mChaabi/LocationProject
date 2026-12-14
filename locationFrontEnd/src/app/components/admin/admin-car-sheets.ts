@@ -128,6 +128,7 @@ export class AdminCarSheetsComponent implements OnInit {
   labels = { ok: '✅ Valide', soon: '⚠️ Bientôt à renouveler', expired: '⛔ Expirée' };
 
   selected = signal<string | null>(null);
+  private currentSheet: CarSheetFull | null = null;
   open = signal<'specs' | 'equip' | 'ins' | 'papers'>('specs');
   eq = signal<string[]>([]);
   saving = signal(false); saved = signal(false); error = signal('');
@@ -160,9 +161,9 @@ export class AdminCarSheetsComponent implements OnInit {
   }
 
   select(id: string) {
-    this.selected.set(id); this.saved.set(false); this.error.set(''); this.open.set('specs');
+    this.selected.set(id); this.currentSheet = null; this.saved.set(false); this.error.set(''); this.open.set('specs');
     this.sheets.full(id).subscribe({
-      next: s => { this.form.reset(); this.form.patchValue(s); this.eq.set([...(s.equipements ?? [])]); },
+      next: s => { this.currentSheet = s; this.form.reset(); this.form.patchValue(s); this.eq.set([...(s.equipements ?? [])]); },
       error: e => this.error.set(apiError(e, 'Chargement impossible'))
     });
   }
@@ -171,7 +172,7 @@ export class AdminCarSheetsComponent implements OnInit {
     const id = this.selected(); if (!id) return;
     this.saving.set(true); this.error.set(''); this.saved.set(false);
     const v = this.form.getRawValue();
-    const body: CarSheetFull = { ...v, equipements: this.eq(),
+    const body: CarSheetFull = { ...this.currentSheet!, ...v, equipements: this.eq(),
       description: v.description?.trim() || null, carburant: v.carburant || null, typeAssurance: v.typeAssurance?.trim() || null,
       assureur: v.assureur?.trim() || null, numeroPolice: v.numeroPolice?.trim() || null,
       assuranceExpire: v.assuranceExpire || null, controleExpire: v.controleExpire || null };

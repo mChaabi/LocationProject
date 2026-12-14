@@ -1,5 +1,27 @@
 <section class="page">
-  <header class="head"><h1>Mes <em>réservations</em></h1><p>Suivez vos locations en temps réel.</p></header>
+  <app-page-hero eyebrow="MON ESPACE" title="Mes" accent="réservations" subtitle="Suivez vos locations en temps réel, téléchargez vos contrats et contactez l’agence." tone="sky">
+    @if (list() !== null) {
+      <div class="kp">
+        <span><b>{{ counts().all }}</b> réservation(s)</span>
+        <span><b>{{ counts().en_attente }}</b> en attente</span>
+        <span><b>{{ counts().confirmee }}</b> confirmée(s)</span>
+        @if (savings() > 0) { <span>💸 <b>{{ eur(savings()) }}</b> économisés</span> }
+      </div>
+    }
+  </app-page-hero>
+
+  @if (next(); as n) {
+    <article class="nexttrip">
+      <div class="nimg">🚗 @if (n.carImage) { <img [src]="n.carImage" alt="" (error)="$any($event.target).remove()"> }</div>
+      <div class="ninfo"><small>PROCHAINE LOCATION</small><h2>{{ n.carName }}</h2><p>{{ longDate(n.dateDebut) }} → {{ longDate(n.dateFin) }}</p></div>
+      <div class="count"><b>{{ countdown(n) }}</b><small>{{ days(n) }} jour(s)</small></div>
+      <div class="nact">
+        <button type="button" class="act solid" [disabled]="busy() === n.id" (click)="contract(n)">{{ busy() === n.id ? 'Préparation…' : '📄 Contrat (PDF)' }}</button>
+        <button type="button" class="act" (click)="ics(n)">📅 Ajouter au calendrier</button>
+        @if (wa(n); as w) { <a class="act wa" [href]="w" target="_blank" rel="noopener">💬 Contacter l’agence</a> }
+      </div>
+    </article>
+  }
 
   @if (loyalty(); as l) {
     <div class="loyal" [attr.data-tier]="l.tier">
@@ -23,61 +45,57 @@
   @if (error()) { <p class="err">{{ error() }}</p> }
 
   @if (list() === null) {
-    @for (n of [1, 2]; track n) { <div class="sk"></div> }
+    @for (k of [1, 2]; track k) { <div class="skeleton" style="height:200px;margin-bottom:16px"></div> }
   } @else {
     @for (r of visible(); track r.id; let i = $index) {
-      <article class="res" [class.cancelled]="r.statut === 'annulee'" [style.--i]="i">
+      <article class="res" [attr.data-s]="status(r).key" [style.--i]="i">
         <div class="media">
-          🚗
-          @if (r.carImage) { <img [src]="r.carImage" alt="" (error)="$any($event.target).remove()"> }
-          <span [class]="'pill ' + status(r).key">{{ status(r).label }}</span>
+          🚗 @if (r.carImage) { <img [src]="r.carImage" alt="" loading="lazy" (error)="$any($event.target).remove()"> }
+          <span class="pill">{{ status(r).label }}</span>
         </div>
 
-        <div class="info">
-          <small>Réservation n°{{ r.id }}</small>
-          <h3>{{ r.carName }}</h3>
+        <div class="body">
+          <div class="top">
+            <div><small>Réservation n°{{ r.id }}</small><h3>{{ r.carName }}</h3></div>
+            <div class="price"><b>{{ eur(r.prixTotal) }}</b>@if (r.remise > 0) { <small>−{{ eur(r.remise) }} économisés</small> }<em>{{ when(r) }}</em></div>
+          </div>
+
           <div class="chips">
-            <span>📅 {{ r.dateDebut | date:'dd/MM/yyyy' }} → {{ r.dateFin | date:'dd/MM/yyyy' }}</span>
+            <span>📅 {{ fmt(r.dateDebut) }} → {{ fmt(r.dateFin) }}</span>
             <span>🕒 {{ days(r) }} jour(s)</span>
             @if (r.extras) { <span>➕ {{ r.extras }}</span> }
+            @if (r.promoCode) { <span>🏷️ {{ r.promoCode }}</span> }
           </div>
-        </div>
 
-        <div class="price">
-          <b>{{ r.prixTotal }}€</b>
-          @if (r.remise > 0) { <small>−{{ r.remise }}€ économisés</small> }
-          <em>{{ when(r) }}</em>
-        </div>
+          <p class="hint">👉 {{ hint(r) }}</p>
 
-        <p class="next">👉 {{ hint(r) }}</p>
-
-        @if (r.statut !== 'annulee') {
-          <ol class="timeline" [style.--p]="progress(r)">
-            @for (s of steps; track s; let k = $index) {
-              <li [class.done]="step(r) > k" [class.current]="step(r) === k + 1">
-                <span class="dot">{{ step(r) > k ? '✓' : k + 1 }}</span>{{ s }}
-              </li>
-            }
-          </ol>
-        }
-
-        <div class="actions">
           @if (r.statut !== 'annulee') {
-            <button type="button" class="act" [disabled]="busy() === r.id" (click)="contract(r)">{{ busy() === r.id ? 'Préparation…' : '📄 Contrat (PDF)' }}</button>
+            <ol class="timeline" [style.--p]="progress(r)">
+              @for (s of steps; track s; let k = $index) {
+                <li [class.done]="step(r) > k" [class.current]="step(r) === k + 1"><span class="dot">{{ step(r) > k ? '✓' : k + 1 }}</span>{{ s }}</li>
+              }
+            </ol>
           }
-          @if (canCancel(r)) {
-            @if (confirming() === r.id) {
-              <span>Annuler cette réservation ?</span>
-              <button type="button" class="act solid" (click)="cancel(r)">Oui, annuler</button>
-              <button type="button" class="act" (click)="confirming.set(null)">Non</button>
-            } @else {
-              <button type="button" class="act red" (click)="confirming.set(r.id)">Annuler</button>
+
+          <div class="actions">
+            @if (r.statut !== 'annulee') {
+              <button type="button" class="act" [disabled]="busy() === r.id" (click)="contract(r)">{{ busy() === r.id ? 'Préparation…' : '📄 Contrat (PDF)' }}</button>
+              <button type="button" class="act" (click)="ics(r)">📅 Calendrier</button>
+              @if (wa(r); as w) { <a class="act wa" [href]="w" target="_blank" rel="noopener">💬 L’agence</a> }
             }
-          }
+            @if (r.statut === 'annulee' || step(r) === 3) { <a class="act solid" [routerLink]="rebook(r)">🔁 Réserver à nouveau</a> }
+            @if (canCancel(r)) {
+              @if (confirming() === r.id) {
+                <span class="ask">Annuler cette réservation ?</span>
+                <button type="button" class="act red solid" (click)="cancel(r)">Oui, annuler</button>
+                <button type="button" class="act" (click)="confirming.set(null)">Non</button>
+              } @else { <button type="button" class="act red" (click)="confirming.set(r.id)">Annuler</button> }
+            }
+          </div>
         </div>
       </article>
     } @empty {
-      <div class="empty"><div>🧭</div><h3>Rien à afficher ici</h3><p>Vos réservations apparaîtront ici.</p><a routerLink="/cars" class="btn">Découvrir les voitures</a></div>
+      <div class="empty"><div>🧭</div><h3>Rien à afficher ici</h3><p>Vos réservations apparaîtront ici.</p><a routerLink="/cars" class="act solid">Découvrir les voitures</a></div>
     }
   }
 </section>

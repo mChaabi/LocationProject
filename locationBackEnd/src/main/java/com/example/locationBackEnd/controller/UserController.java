@@ -7,6 +7,8 @@ import com.example.locationBackEnd.security.Authz;
 import com.example.locationBackEnd.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,10 @@ import java.util.List;
 @RestController @RequestMapping("/users") @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
+
+    public record IdentityRequest(@NotBlank @Size(max = 60) String prenom, @NotBlank @Size(max = 60) String nom,
+                                  @NotBlank @Pattern(regexp = "^\\+?[0-9 ]{8,16}$", message = "Téléphone invalide") String telephone) {}
+    public record PasswordRequest(@NotBlank String current, @NotBlank @Size(min = 8, max = 72, message = "8 caractères minimum") String next) {}
 
     @PostMapping("/register")
     public ResponseEntity<UserResponseDTO> register(@Valid @RequestBody UserRequestDTO dto) {
@@ -49,6 +55,19 @@ public class UserController {
     public ResponseEntity<Void> deleteMe(@Valid @RequestBody DeleteAccountRequest r, @AuthenticationPrincipal Jwt jwt) throws IOException {
         Authz.requireLogin(jwt);
         userService.deleteAccount(Long.valueOf(jwt.getSubject()), r.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/me/identity")
+    public UserResponseDTO updateIdentity(@Valid @RequestBody IdentityRequest r, @AuthenticationPrincipal Jwt jwt) {
+        Authz.requireLogin(jwt);
+        return userService.updateIdentity(Long.valueOf(jwt.getSubject()), r.prenom(), r.nom(), r.telephone());
+    }
+
+    @PostMapping("/me/password")
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody PasswordRequest r, @AuthenticationPrincipal Jwt jwt) {
+        Authz.requireLogin(jwt);
+        userService.changePassword(Long.valueOf(jwt.getSubject()), r.current(), r.next());
         return ResponseEntity.noContent().build();
     }
 }

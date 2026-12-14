@@ -10,7 +10,7 @@ import { ShowroomComponent } from '../showroom';
 
 @Component({
   selector: 'app-home', standalone: true,
-  imports: [RouterLink, CarCardComponent, RevealDirective, CounterDirective, BenefitsComponent, HowItWorksComponent, ShowroomComponent],
+  imports: [RouterLink,  RevealDirective, CounterDirective, BenefitsComponent, HowItWorksComponent, ShowroomComponent],
   templateUrl: './home.html', styleUrl: './home.css'
 })
 export class HomeComponent implements OnInit {

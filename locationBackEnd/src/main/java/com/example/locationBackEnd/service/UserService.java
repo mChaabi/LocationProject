@@ -92,6 +92,23 @@ public class UserService {
     }
 
     @Transactional
+    public UserResponseDTO updateIdentity(Long id, String prenom, String nom, String tel) {
+        User u = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Utilisateur non trouvé"));
+        u.setPrenom(prenom.trim()); u.setNom(nom.trim()); u.setTelephone(tel.trim());
+        return userMapper.toResponse(userRepository.save(u));
+    }
+
+    @Transactional
+    public void changePassword(Long id, String current, String next) {
+        User u = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Utilisateur non trouvé"));
+        if (!passwordEncoder.matches(current, u.getPassword())) throw new IllegalArgumentException("Mot de passe actuel incorrect");
+        if (passwordEncoder.matches(next, u.getPassword())) throw new IllegalArgumentException("Le nouveau mot de passe doit être différent");
+        u.setPassword(passwordEncoder.encode(next));
+        userRepository.save(u);
+        refreshTokens.revokeAll(id);          // closes the sessions on every device
+    }
+
+    @Transactional
     public UserResponseDTO updateProfile(Long id, ProfileRequest r) {
         User u = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Utilisateur non trouvé"));
         if (r.dateNaissance().isAfter(LocalDate.now().minusYears(18))) throw new IllegalArgumentException("Le conducteur doit être majeur");

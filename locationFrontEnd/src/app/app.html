@@ -10,4 +10,4 @@
 <app-toast-host />
 <app-doc-viewer />
 <app-bottom-nav />
-<app-footer></app-footer>
+@if (!inAdmin()) { <app-footer /> }
