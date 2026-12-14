@@ -4,9 +4,11 @@ import { environment } from '../../../environments/environment';
 import { Quote, Rental } from '../../models/admin';
 import { apiError } from '../../shared/api-error';
 import { fmtDate, money } from '../../shared/format';
+import { PortalDirective } from '../../shared/portal';
 
 @Component({
   selector: 'app-extend-dialog', standalone: true,
+  hostDirectives: [PortalDirective],
   template: `
     <div class="scrim" (click)="closed.emit()"></div>
     <div class="dlg" role="dialog" aria-modal="true">

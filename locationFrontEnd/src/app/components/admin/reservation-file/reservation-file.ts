@@ -11,10 +11,12 @@ import { environment } from '../../../../environments/environment.development';
 import { whatsappLink } from '../../../shared/whatsapp';
 import { WhatsappBarComponent } from '../../../shared/whatsapp-bar';
 import { ContractSendComponent } from '../../../shared/contract-send';
+import { PortalDirective } from '../../../shared/portal';
 
 @Component({
   selector: 'app-reservation-file',
   standalone: true,
+  hostDirectives: [PortalDirective],
   imports: [
     ClientDocsComponent,
     ContractSignComponent,
@@ -349,6 +351,7 @@ export class ReservationFileComponent implements OnInit {
   private users = inject(UserService);
   private api = inject(ReservationService);
   private agencySvc = inject(AgencyService);
+
 
   reservation = input.required<any>();
   closed = output<void>();

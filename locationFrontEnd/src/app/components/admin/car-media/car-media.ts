@@ -4,10 +4,12 @@ import { MediaService } from '../../../services/media-service';
 import { CarService } from '../../../services/car-service';
 import { Car } from '../../../models/car';
 import { MediaItem } from '../../../models/media';
+import { PortalDirective } from '../../../shared/portal';
 
 
 @Component({
   selector: 'app-car-media', standalone: true, imports: [UploaderComponent],
+  hostDirectives: [PortalDirective],
   template: `
     <div class="drawer-overlay" (click)="closed.emit()">
       <aside class="drawer" (click)="$event.stopPropagation()">

@@ -1,15 +1,22 @@
 .admin {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: var(--side-w, 278px) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
   max-width: none;
   margin: 0;
   padding: 22px 28px 80px 14px;
+  transition: grid-template-columns 0.45s var(--ease-cine);
 }
 .content {
   min-width: 0;
   max-width: 1600px;
+}
+@media (max-width: 900px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 14px 90px;
+  }
 }
 @media (max-width: 900px) {
   .admin {

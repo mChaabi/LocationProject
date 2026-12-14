@@ -1,5 +1,6 @@
 import { Component, HostListener, input, output } from '@angular/core';
 import { DepthDirective } from './cinematic';
+import { PortalDirective } from './portal';
 
 @Component({
   selector: 'app-tab-stage',
@@ -201,6 +202,7 @@ export class TabStageComponent {
 
 @Component({
   selector: 'app-modal3d',
+  hostDirectives: [PortalDirective],
   standalone: true,
   template: ` <div class="scrim" (click)="closed.emit()"></div>
     <div class="m3" role="dialog" aria-modal="true" [style.max-width]="width()">

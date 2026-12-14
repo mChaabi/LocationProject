@@ -1,11 +1,21 @@
-import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
 import { READY_TABS } from '../../shared/admin-tabs';
 import { can } from '../../shared/perm';
-import { AdminBadges } from './admin-badges';
 import { setFx } from '../../shared/perf-guard';
 import { SwitchComponent } from '../../shared/ui3d';
+import { AdminBadges } from './admin-badges';
 
 interface Item {
   key: string;
@@ -124,9 +134,17 @@ const GROUPS: Group[] = [
       </nav>
 
       <footer class="me">
+        <a routerLink="/home" class="site">🌐 <span>Voir le site</span></a>
         <div class="fxrow">
           <span>⚡ Animations : {{ fxLite() ? 'légères' : 'complètes' }}</span
           ><app-switch [on]="!fxLite()" (toggled)="setFxMode($event)" />
+        </div>
+        <div class="who">
+          <span class="av">{{ initials() }}</span>
+          <div class="wt">
+            <b>{{ name() }}</b
+            ><small>{{ role() }}</small>
+          </div>
         </div>
       </footer>
     </aside>
@@ -137,13 +155,28 @@ const GROUPS: Group[] = [
     }`,
   styles: [
     `
-      :host { display:block; }                      /* keeps the grid column; the panel itself is fixed */
-.side { position:fixed; z-index:60; top:96px; left:14px; bottom:16px; width:278px; max-height:none; padding:20px 14px 14px; color:#fff; border-radius:26px;
-  overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#334155 transparent; transition:width .5s var(--ease-cine);
-  background:linear-gradient(180deg,#0b1220,#111a38 70%,#1a1450); box-shadow:0 30px 70px rgba(11,18,32,.45); }
-.side.collapsed { width:84px; }
-    
-
+      :host {
+        display: block;
+      } /* the panel is fixed: the page column is sized by --side-w */
+      .side {
+        position: fixed;
+        z-index: 60;
+        top: 92px;
+        left: 14px;
+        bottom: 14px;
+        width: var(--side-w, 278px);
+        padding: 20px 14px 14px;
+        color: #fff;
+        border-radius: 26px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #334155 transparent;
+        transition: width 0.45s var(--ease-cine);
+        background: linear-gradient(180deg, #0b1220, #111a38 70%, #1a1450);
+        box-shadow: 0 30px 70px rgba(11, 18, 32, 0.4);
+      }
       .brand {
         display: flex;
         align-items: center;
@@ -160,24 +193,6 @@ const GROUPS: Group[] = [
         background: linear-gradient(135deg, #6366f1, #a855f7);
         font: 800 1.2rem 'Inter';
         box-shadow: 0 10px 24px rgba(99, 102, 241, 0.5);
-      }
-      .fxrow {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 8px 10px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.05);
-        color: #cbd5e1;
-        font-size: 0.8rem;
-        white-space: nowrap;
-      }
-      .collapsed .fxrow span {
-        display: none;
-      }
-      .collapsed .fxrow {
-        justify-content: center;
       }
       .bt {
         flex: 1;
@@ -219,7 +234,6 @@ const GROUPS: Group[] = [
         letter-spacing: 0.12em;
         text-transform: uppercase;
         white-space: nowrap;
-        transition: opacity 0.3s;
       }
       .it {
         position: relative;
@@ -237,8 +251,6 @@ const GROUPS: Group[] = [
         font: 600 0.88rem 'Inter';
         white-space: nowrap;
         overflow: hidden;
-        animation: fadeUp 0.5s var(--ease) backwards;
-        animation-delay: calc(var(--i) * 50ms);
         transition: transform 0.35s var(--ease), background 0.3s, color 0.3s;
       }
       .it::after {
@@ -336,16 +348,6 @@ const GROUPS: Group[] = [
         font: 700 0.68rem 'Inter';
         font-style: normal;
         text-align: center;
-        animation: pulse 2.2s infinite;
-      }
-      @keyframes pulse {
-        0% {
-          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
-        }
-        70%,
-        100% {
-          box-shadow: 0 0 0 9px rgba(239, 68, 68, 0);
-        }
       }
       .me {
         display: grid;
@@ -368,6 +370,18 @@ const GROUPS: Group[] = [
       .site:hover {
         background: rgba(255, 255, 255, 0.07);
         color: #fff;
+      }
+      .fxrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        font-size: 0.8rem;
+        white-space: nowrap;
       }
       .who {
         display: flex;
@@ -400,15 +414,13 @@ const GROUPS: Group[] = [
       .wt small {
         color: #94a3b8;
       }
-      .side.collapsed {
-        width: 84px;
-      }
       .collapsed .bt,
       .collapsed .lb,
       .collapsed .gt,
       .collapsed .wt,
       .collapsed .site span,
-      .collapsed .soon {
+      .collapsed .soon,
+      .collapsed .fxrow span {
         display: none;
       }
       .collapsed .it {
@@ -428,35 +440,36 @@ const GROUPS: Group[] = [
         flex-direction: column;
         padding-bottom: 12px;
       }
-      .collapsed .who {
+      .collapsed .who,
+      .collapsed .site,
+      .collapsed .fxrow {
         justify-content: center;
         padding: 6px;
-      }
-      .collapsed .site {
-        justify-content: center;
       }
       .fab,
       .scrim {
         display: none;
       }
       @media (max-width: 900px) {
-        overflow-x: hidden;
-        overflow-y: auto;
-        max-height: calc(100vh - 116px);
-        overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: #334155 transparent;
+        .side {
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: 285px;
+          z-index: 2600;
+          border-radius: 0 26px 26px 0;
+          transform: translateX(-105%);
+          transition: transform 0.5s var(--ease-cine);
+        }
         .side.open {
           transform: none;
-        }
-        .side.collapsed {
-          width: 285px;
         }
         .collapsed .bt,
         .collapsed .lb,
         .collapsed .gt,
         .collapsed .wt,
-        .collapsed .site span {
+        .collapsed .site span,
+        .collapsed .fxrow span {
           display: revert;
         }
         .col {
@@ -478,7 +491,6 @@ const GROUPS: Group[] = [
           cursor: pointer;
           background: linear-gradient(135deg, #6366f1, #a855f7);
           box-shadow: 0 14px 34px rgba(99, 102, 241, 0.55);
-          animation: fadeUp 0.6s var(--ease) backwards;
         }
         .scrim {
           display: block;
@@ -486,53 +498,31 @@ const GROUPS: Group[] = [
           inset: 0;
           z-index: 2500;
           background: rgba(5, 8, 18, 0.6);
-          backdrop-filter: blur(4px);
-          animation: fadeIn 0.3s both;
         }
       }
     `,
   ],
 })
-export class AdminSidebarComponent implements OnInit {
+export class AdminSidebarComponent implements OnInit, OnDestroy {
   active = input.required<string>();
   pick = output<string>();
   private auth = inject(AuthService);
   private badges = inject(AdminBadges);
-
-  fx = () => (document.documentElement.dataset['fx'] === 'lite' ? 'lite' : 'full');
-  toggleFx() {
-    setFx(this.fx() === 'lite' ? 'full' : 'lite');
-  }
+  private obs?: MutationObserver;
 
   collapsed = signal(
     typeof localStorage !== 'undefined' && localStorage.getItem('admin.collapsed') === '1'
   );
   drawer = signal(false);
+  fxLite = signal(
+    typeof document !== 'undefined' && document.documentElement.dataset['fx'] === 'lite'
+  );
   user = this.auth.currentUser;
   role = computed(() => (this.user()?.role === 'admin' ? 'Propriétaire' : 'Équipe'));
   name = computed(() => `${this.user()?.prenom ?? ''} ${this.user()?.nom ?? ''}`.trim());
   initials = computed(() =>
     ((this.user()?.prenom?.[0] ?? '') + (this.user()?.nom?.[0] ?? '')).toUpperCase()
   );
-
-  private obs?: MutationObserver;
-  fxLite = signal(document.documentElement.dataset['fx'] === 'lite');
-
-  ngOnInit() {
-    this.badges.start();
-    // the automatic light mode can switch on after the page loaded: follow it
-    this.obs = new MutationObserver(() =>
-      this.fxLite.set(document.documentElement.dataset['fx'] === 'lite')
-    );
-    this.obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-fx'] });
-  }
-  ngOnDestroy() {
-    this.obs?.disconnect();
-  }
-  setFxMode(full: boolean) {
-    setFx(full ? 'full' : 'lite');
-  }
-
   groups = computed(() => {
     const u = this.user();
     return GROUPS.map((g) => ({
@@ -540,6 +530,32 @@ export class AdminSidebarComponent implements OnInit {
       items: g.items.filter((it) => (it.owner ? u?.role === 'admin' : !it.perm || can(u, it.perm))),
     })).filter((g) => g.items.length);
   });
+
+  constructor() {
+    this.applyWidth();
+    effect(() => {
+      this.collapsed();
+      this.applyWidth();
+    });
+  }
+  /** the page column and the fixed panel both read this variable */
+  private applyWidth() {
+    if (typeof document !== 'undefined')
+      document.documentElement.style.setProperty('--side-w', this.collapsed() ? '84px' : '278px');
+  }
+
+  ngOnInit() {
+    this.badges.start();
+    if (typeof document === 'undefined') return;
+    this.obs = new MutationObserver(() =>
+      this.fxLite.set(document.documentElement.dataset['fx'] === 'lite')
+    );
+    this.obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-fx'] });
+  }
+  ngOnDestroy() {
+    this.obs?.disconnect();
+    if (typeof document !== 'undefined') document.documentElement.style.removeProperty('--side-w');
+  }
 
   ready = (it: Item) => READY_TABS.has(it.key);
   badge(it: Item): number {
@@ -558,7 +574,9 @@ export class AdminSidebarComponent implements OnInit {
       /* ignore */
     }
   }
-  /** the spotlight follows the cursor inside the hovered item */
+  setFxMode(full: boolean) {
+    setFx(full ? 'full' : 'lite');
+  }
   spot(e: PointerEvent) {
     const el = (e.target as HTMLElement).closest('.it') as HTMLElement | null;
     if (!el) return;

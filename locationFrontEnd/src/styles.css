@@ -876,8 +876,47 @@ html[data-fx='lite'] .ui-row:hover {
   transform: perspective(1200px) rotateX(0deg) translateY(-3px);
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+html:has(.drawer-overlay, .overlay, .m3, .dlg, .lightbox, .scrim) {
+  overflow: hidden;
+}
+.drawer-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2700 !important;
+  overscroll-behavior: contain;
+}
+.drawer {
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 
-html { scrollbar-gutter: stable; }
-html:has(.drawer-overlay, .overlay, .m3, .dlg, .lightbox, .scrim) { overflow: hidden; }
-.drawer-overlay { position: fixed !important; inset: 0 !important; z-index: 2700 !important; overscroll-behavior: contain; }
-.drawer { max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+html {
+  scrollbar-gutter: stable;
+}
+html:has(.drawer-overlay, .overlay, .m3, .dlg, .lightbox, .scrim) {
+  overflow: hidden;
+}
+.drawer-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2700 !important;
+  display: flex !important;
+  justify-content: flex-end;
+  background: rgba(5, 8, 18, 0.55);
+  overscroll-behavior: contain;
+}
+.drawer-overlay > .drawer {
+  position: relative !important;
+  width: min(680px, 100vw) !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+html[data-fx='lite'] .drawer-overlay {
+  backdrop-filter: none;
+}
