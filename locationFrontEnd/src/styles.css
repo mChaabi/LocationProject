@@ -422,15 +422,8 @@ app-navbar {
   --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* the routed page; the animation is only the fallback for browsers without View Transitions */
-main > router-outlet + * {
-  display: block;
-}
-@supports not (view-transition-name: none) {
-  main > router-outlet + * {
-    animation: pageIn 0.5s var(--ease) backwards;
-  }
-}
+main > router-outlet + * { display: block; animation: pageIn .35s var(--ease) backwards; }
+@keyframes pageIn { from { opacity: 0; } }
 
 /* A cinematic page change: old page dissolves and blurs, new page rises in */
 ::view-transition-old(root) {

@@ -127,10 +127,20 @@ public class ContractService {
         return pdfFor(c.getReservationId());
     }
 
+    public record Download(byte[] data, String number) {}
+
     public String shareUrl(Long reservationId) {
         Contract c = contracts.findByReservationId(reservationId)
                 .orElseThrow(() -> new IllegalArgumentException("Le contrat n’est pas encore signé"));
-        return baseUrl + "/api/contracts/share/" + c.getShareToken();
+        return baseUrl + "/api/contracts/d/" + c.getShareToken().substring(0, 20);     // short link
+    }
+
+    public Download downloadByCode(String code) throws IOException {
+        if (code == null || code.length() < 20 || !code.matches("[0-9a-f]+")) throw new EntityNotFoundException("Lien invalide");
+        List<Contract> found = contracts.findByShareTokenStartingWith(code);
+        if (found.size() != 1) throw new EntityNotFoundException("Lien invalide");
+        Contract c = found.get(0);
+        return new Download(pdfFor(c.getReservationId()), c.getNumber());
     }
 
     public ContractPdfService.Assets assets(byte[] clientSignature) throws IOException {

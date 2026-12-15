@@ -50,6 +50,15 @@ public class ContractController {
         return pdfResponse(service.pdfFor(id), service.view(id).number());
     }
 
+    /** Short link sent by WhatsApp: one tap downloads the signed PDF */
+    @GetMapping("/d/{code}")
+    public ResponseEntity<byte[]> download(@PathVariable String code) throws IOException {
+        ContractService.Download d = service.downloadByCode(code);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("contrat-" + d.number() + ".pdf").build().toString())
+                .cacheControl(CacheControl.noStore()).body(d.data());
+    }
+
     @GetMapping("/reservation/{id}/share-link")
     public Map<String, String> shareLink(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         authz.requireReservationAccess(jwt, id);

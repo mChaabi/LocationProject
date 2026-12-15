@@ -14,7 +14,7 @@ import { ReservationFileComponent } from './reservation-file/reservation-file';
 import { AdminAgencyComponent } from './admin-agency';
 import { AdminCarsComponent } from './admin-cars';
 import { ActivatedRoute } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AdminCarSheetsComponent } from './admin-car-sheets';
 import { AdminSidebarComponent } from './admin-sidebar';
 import { AdminDashboardComponent } from './admin-dashboard';
@@ -46,8 +46,8 @@ import { AdminReservationsComponent } from './admin-reservations';
     CarMediaComponent,
     ReservationFileComponent,
     AdminCarsComponent,
-    AdminReservationsComponent
-],
+    AdminReservationsComponent,
+  ],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -170,12 +170,18 @@ export class AdminComponent implements OnInit {
   });
 
   constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((p) => {
+      const t = p.get('tab');
+      if (t && t !== this.tab()) this.tab.set(t as any);
+    });
     // if you already have a constructor, add the two effects inside it
     effect(() => {
       const t = this.tab(),
         u = this.auth.currentUser();
       if (!u) return;
-      const denied = this.OWNER.includes(t) ? u.role !== 'admin' : !!this.NEED[t] && !can(u, this.NEED[t]);
+      const denied = this.OWNER.includes(t)
+        ? u.role !== 'admin'
+        : !!this.NEED[t] && !can(u, this.NEED[t]);
       if (denied) this.tab.set('dashboard');
     });
     effect(() => {

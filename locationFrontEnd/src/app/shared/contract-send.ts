@@ -63,7 +63,7 @@ export class ContractSendComponent implements OnInit {
   href = computed(() => {
     const r = this.reservation(), c = this.client(), link = this.link();
     if (!link || !this.phone().trim() || this.signed() === false) return null;
-    const text = `Bonjour ${c?.prenom ?? ''} 👋\n\nVoici votre contrat de location ${this.agency()?.name ?? 'AutoDrive'} (réf. R${r.id}) :\n🚗 ${r.carName}\n📅 Du ${r.dateDebut} au ${r.dateFin}\n\n📄 Consulter et télécharger le contrat signé :\n${link}\n\nBonne route !`;
+    const text = `Bonjour ${c?.prenom ?? ''} 👋\n\nVoici votre contrat de location ${this.agency()?.name ?? 'AutoDrive'} (réf. R${r.id}) :\n🚗 ${r.carName}\n📅 Du ${r.dateDebut} au ${r.dateFin}\n\n📥 Touchez le lien pour télécharger votre contrat (PDF) :\n${link}\n\nBonne route !`;
     return whatsappLink(this.phone(), this.agency()?.countryCode ?? '', text);
   });
   shown = computed(() => { const m = this.href()?.match(/wa\.me\/(\d+)/); return m ? '+' + m[1] : this.phone(); });

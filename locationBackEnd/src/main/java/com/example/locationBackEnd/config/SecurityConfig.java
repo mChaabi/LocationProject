@@ -40,6 +40,7 @@ public class SecurityConfig {
                         // owner only
                         .requestMatchers("/staff/**", "/agency/**", "/system/**", "/pricing/**", "/promos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/users/*").hasRole("ADMIN")
+                        .requestMatchers("/contracts/d/**").permitAll()
                         // back-office: the owner or a staff member holding the matching permission
                         .requestMatchers("/cars/**", "/car-papers/**", "/options/**").hasAnyAuthority("ROLE_ADMIN", "PERM_MANAGE_CARS")
                         .requestMatchers("/expenses/**").hasAnyAuthority("ROLE_ADMIN", "PERM_MANAGE_MAINTENANCE")
